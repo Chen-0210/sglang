@@ -4351,6 +4351,17 @@ class DeepseekV4Model(nn.Module):
                 num_tokens=input_ids.shape[0],
                 tail_in_graph=tail_in_graph,
             )
+        break_out_of_prefill_graph = (
+            tail_in_graph
+            and not cp_tail_in_graph
+            and self.decoder_replay_tail is not None
+            and self.decoder_replay_tail.breaks_out_of_prefill_graph(
+                tail, num_tokens=input_ids.shape[0]
+            )
+        )
+        external_tail_graph = (
+            use_tail_graph or cp_tail_in_graph or break_out_of_prefill_graph
+        )
         saved_full = None
         hoisted_engram_kv = self._hoist_engram_kv(
             hash_ids, forward_batch, num_tokens=input_ids.shape[0]
@@ -4432,12 +4443,7 @@ class DeepseekV4Model(nn.Module):
                     # against the persistent index buffers.
                     bcg_deepseek_v4_enter_late_layer_tail()
                     saved_full = attn_backend.prefill_graph_late_layer_saved
-                    if (
-                        self.decoder_replay_tail is not None
-                        and self.decoder_replay_tail.breaks_out_of_prefill_graph(
-                            tail, num_tokens=input_ids.shape[0]
-                        )
-                    ):
+                    if break_out_of_prefill_graph:
                         residual, pre, aux = (
                             self.decoder_replay_tail.run_in_prefill_graph(
                                 state=state,
@@ -4568,6 +4574,10 @@ class DeepseekV4Model(nn.Module):
                         input_ids=input_ids,
                         forward_batch=forward_batch,
                         input_ids_global=input_ids_global,
+                        # Independent tail graphs own their norm and mix stats.
+                        allow_cross_layer_fusion=not (
+                            external_tail_graph and i == self.late_layer_start - 1
+                        ),
                     )
                 else:
                     if fused_step and self.layers[i].hc_boundary_fused:
