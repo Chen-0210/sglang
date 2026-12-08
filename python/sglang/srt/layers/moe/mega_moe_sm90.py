@@ -57,21 +57,37 @@ def run_sm90_mega_routed(
     hidden_size: int,
     activation_clamp: Optional[float] = None,
     routed_scaling_factor: float = 1.0,
+    pre_dispatch_in_buffer: bool = False,
+    gate_routing_in_buffer: bool = False,
 ) -> torch.Tensor:
-    # SM90 takes FP32 scales per 128 values, unlike SM100's packed UE8M0.
-    # Reuse the existing graph-safe quantizer and write into the peer buffer.
-    sglang_per_token_group_quant_fp8(
-        hidden_states.contiguous(),
-        group_size=128,
-        output_q=buf.x[:num_tokens].view(torch.float8_e4m3fn),
-        output_s=buf.x_sf[:num_tokens],
-    )
-    buf.topk_idx.fill_(-1)
-    buf.topk_weights.zero_()
-    buf.topk_idx[:num_tokens].copy_(topk_ids)
-    buf.topk_weights[:num_tokens].copy_(topk_weights)
-    if routed_scaling_factor != 1.0:
-        buf.topk_weights[:num_tokens].mul_(routed_scaling_factor)
+    if gate_routing_in_buffer and not pre_dispatch_in_buffer:
+        deep_gemm.mega_moe_pre_dispatch_sm90(
+            hidden_states.contiguous(),
+            topk_ids.contiguous(),
+            topk_weights.contiguous(),
+            buf.x,
+            buf.x_sf,
+            buf.topk_idx,
+            buf.topk_weights,
+            num_tokens=num_tokens,
+            group_size=128,
+            routed_scaling_factor=routed_scaling_factor,
+        )
+    elif not pre_dispatch_in_buffer:
+        # SM90 takes FP32 scales per 128 values, unlike SM100's packed UE8M0.
+        # Reuse the existing graph-safe quantizer and write into the peer buffer.
+        sglang_per_token_group_quant_fp8(
+            hidden_states.contiguous(),
+            group_size=128,
+            output_q=buf.x[:num_tokens].view(torch.float8_e4m3fn),
+            output_s=buf.x_sf[:num_tokens],
+        )
+        buf.topk_idx.fill_(-1)
+        buf.topk_weights.zero_()
+        buf.topk_idx[:num_tokens].copy_(topk_ids)
+        buf.topk_weights[:num_tokens].copy_(topk_weights)
+        if routed_scaling_factor != 1.0:
+            buf.topk_weights[:num_tokens].mul_(routed_scaling_factor)
 
     y = torch.empty(
         (max(num_tokens, 1), hidden_size),

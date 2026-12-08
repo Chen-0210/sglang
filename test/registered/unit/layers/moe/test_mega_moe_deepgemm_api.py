@@ -18,7 +18,7 @@ maybe_stub_sgl_kernel()
 
 from sglang.srt.layers.moe import MoeA2ABackend, MoeRunnerBackend
 from sglang.srt.layers.moe import mega_gate as mega_gate_runtime
-from sglang.srt.layers.moe import mega_moe
+from sglang.srt.layers.moe import mega_moe, mega_moe_sm90
 from sglang.srt.layers.moe import topk as topk_module
 from sglang.srt.layers.moe.fused_moe_triton import layer as fused_moe_layer_module
 from sglang.srt.layers.moe.topk import TopK
@@ -26,6 +26,7 @@ from sglang.srt.layers.moe.utils import (
     is_w4a4_mxfp4_megamoe_enabled,
 )
 from sglang.srt.layers.quantization.unquant import UnquantizedFusedMoEMethod
+from sglang.srt.model_executor.forward_mode import ForwardMode
 from sglang.srt.model_executor.forward_context import ForwardContext, forward_context
 from sglang.srt.runtime_context import (
     get_context,
@@ -290,6 +291,36 @@ class TestDeepGemmMegaMoeApi(CustomTestCase):
         kwargs["out"][0].copy_(ids)
         kwargs["out"][1].copy_(weights)
 
+    def test_sm90_pre_dispatch_reused_only_when_explicitly_ready(self):
+        dg = self.deep_gemm
+        dg.mega_moe_pre_dispatch_sm90 = MagicMock()
+        dg.fp8_mega_moe = MagicMock()
+        experts = SimpleNamespace(mega_l1_weights=None, mega_l2_weights=None)
+        hidden = torch.empty((2, 256), dtype=torch.bfloat16)
+        ids = torch.zeros((2, 2), dtype=torch.int64)
+        weights = torch.ones((2, 2))
+        buf = SimpleNamespace(
+            x=hidden, x_sf=weights, topk_idx=ids, topk_weights=weights
+        )
+        with patch.object(mega_moe_sm90, "deep_gemm", dg):
+            for ready in (False, True):
+                dg.mega_moe_pre_dispatch_sm90.reset_mock()
+                mega_moe_sm90.run_sm90_mega_routed(
+                    experts,
+                    hidden,
+                    ids,
+                    weights,
+                    buf,
+                    2,
+                    hidden_size=256,
+                    pre_dispatch_in_buffer=ready,
+                    gate_routing_in_buffer=True,
+                )
+                self.assertEqual(
+                    dg.mega_moe_pre_dispatch_sm90.call_count, int(not ready)
+                )
+        self.assertEqual(dg.fp8_mega_moe.call_count, 2)
+
     def _mega_gate_moe(self, scale_in_topk=False, hash_routing=False):
         moe = self._v41_moe(0, scale_in_topk)
         moe.config.model_type = "deepseek_v41"
@@ -334,7 +365,70 @@ class TestDeepGemmMegaMoeApi(CustomTestCase):
             stack.enter_context(
                 patch.object(topk_module, "_can_fuse_padded_region", return_value=False)
             )
+            stack.enter_context(
+                patch.object(
+                    mega_gate_runtime,
+                    "get_moe_a2a_backend",
+                    return_value=SimpleNamespace(is_megamoe=lambda: True),
+                )
+            )
             yield
+
+    def test_mega_gate_admission_falls_back_for_unsupported_routers(self):
+        moe = self._mega_gate_moe()
+        supported = mega_gate_runtime.mega_gate_supported
+        with (
+            self._mega_gate_env(),
+            patch.object(mega_gate_runtime, "_device_sm", 100),
+        ):
+            self.assertTrue(supported(moe))
+            self.assertTrue(supported(self._mega_gate_moe(hash_routing=True)))
+            with patch.object(mega_gate_runtime, "_device_sm", 90):
+                with patch.object(
+                    mega_gate_runtime, "_sm90_mega_gate_available", return_value=False
+                ):
+                    self.assertFalse(supported(moe))
+                with patch.object(
+                    mega_gate_runtime, "_sm90_mega_gate_available", return_value=True
+                ):
+                    self.assertTrue(supported(moe))
+            with patch.object(moe.topk.topk_config, "scoring_func", "sigmoid"):
+                self.assertFalse(supported(moe))
+            with patch.object(moe, "num_fused_shared_experts", 1):
+                self.assertFalse(supported(moe))
+            with get_exec().deterministic.override(enable_deterministic_inference=True):
+                self.assertFalse(supported(moe))
+
+            hidden = torch.zeros((32, 256), dtype=torch.bfloat16)
+            use = mega_gate_runtime.should_use_mega_gate
+            decode = SimpleNamespace(forward_mode=ForwardMode.DECODE)
+            with envs.SGLANG_OPT_DEEPGEMM_MEGA_GATE.override(False):
+                self.assertFalse(use(moe, hidden, decode))
+            with envs.SGLANG_OPT_DEEPGEMM_MEGA_GATE.override(True):
+                with patch.object(
+                    mega_gate_runtime,
+                    "get_moe_a2a_backend",
+                    return_value=SimpleNamespace(is_megamoe=lambda: False),
+                ):
+                    self.assertFalse(use(moe, hidden, decode))
+                self.assertTrue(use(moe, hidden, decode))
+                for mode in (ForwardMode.TARGET_VERIFY, ForwardMode.EXTEND):
+                    self.assertTrue(
+                        use(moe, hidden, SimpleNamespace(forward_mode=mode))
+                    )
+                self.assertFalse(
+                    use(
+                        moe,
+                        hidden,
+                        SimpleNamespace(forward_mode=ForwardMode.DRAFT_EXTEND_V2),
+                    )
+                )
+                self.assertFalse(use(moe, hidden.float(), decode))
+                with envs.SGLANG_OPT_DEEPGEMM_MEGA_MOE_NUM_MAX_TOKENS_PER_RANK.override(
+                    16
+                ):
+                    self.assertFalse(use(moe, hidden, decode))
+                self.assertFalse(use(moe, hidden, None))
 
     def test_mega_gate_routes_vision_hash_and_padding(self):
         for is_hash in (False, True):
@@ -404,6 +498,11 @@ class TestDeepGemmMegaMoeApi(CustomTestCase):
 
         with (
             envs.SGLANG_OPT_DEEPGEMM_MEGA_GATE.override(True),
+            patch.object(
+                mega_gate_runtime,
+                "get_moe_a2a_backend",
+                return_value=MoeA2ABackend.MEGAMOE,
+            ),
             mega_gate_runtime.mega_gate_forward_scope(forward_batch),
         ):
             eager = masks(False)
