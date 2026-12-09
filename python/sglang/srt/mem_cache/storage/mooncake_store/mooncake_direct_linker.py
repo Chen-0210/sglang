@@ -359,6 +359,29 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
                 ready,
             )
 
+    def load_all_layers(
+        self, reader, transfers: list[PoolTransfer], ready, completion, previous_read
+    ) -> Future | None:
+        """Return the final GET, or None if an earlier component was short."""
+        buffers = self._prepare_pool_get(transfers[0], ready)
+        if previous_read is not None:
+            previous_read.exception()
+
+        for component in transfers[1:]:
+            reading = reader.submit(self._read_kv_into_buffers, *buffers)
+            try:
+                buffers = self._prepare_pool_get(component)
+            finally:
+                # Finish the write before the caller can release these pages.
+                complete = reading.result()
+            if not complete:
+                completion.set_result(False)
+                return None
+
+        return reader.submit(
+            self._read_kv_into_buffers, *buffers, completion=completion
+        )
+
     def load_thread_func(self) -> None:
         with ThreadPoolExecutor(max_workers=1) as reader:
             last_read = None
@@ -378,25 +401,10 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
                     if not completion.set_running_or_notify_cancel():
                         continue
 
-                    buffers = self._prepare_pool_get(transfers[0], ready)
-                    if last_read is not None:
-                        last_read.exception()
-                    for component in transfers[1:]:
-                        reading = reader.submit(self._read_kv_into_buffers, *buffers)
-                        try:
-                            buffers = self._prepare_pool_get(component)
-                        finally:
-                            # Drain the write before this request can release its pages.
-                            complete = reading.result()
-                        if not complete:
-                            completion.set_result(False)
-                            break
-                    else:
-                        # The final GET completes this request while we prepare the next.
-                        last_read = reader.submit(
-                            self._read_kv_into_buffers, *buffers, completion=completion
-                        )
-                        finish_here = False
+                    last_read = self.load_all_layers(
+                        reader, transfers, ready, completion, last_read
+                    )
+                    finish_here = last_read is None
                 except BaseException as error:
                     if isinstance(completion, Future):
                         completion.set_result(False)
