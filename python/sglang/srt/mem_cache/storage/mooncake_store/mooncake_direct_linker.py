@@ -170,7 +170,11 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
             self.load_threads, thread_name_prefix=f"mooncake-load-io-tp{tp_rank}"
         )
         self.load_thread = threading.Thread(
-            target=self.load_thread_func,
+            target=(
+                self._prefetch_load_thread
+                if self.load_mode == "prefetch"
+                else self.load_thread_func
+            ),
             daemon=True,
             name=f"mooncake-load-tp{tp_rank}",
         )
@@ -246,24 +250,105 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
         self.load_queue.put((future, expanded, ready))
         return future
 
+    def _prepare_pool_get(self, transfer: PoolTransfer):
+        keys, multiplier = self.storage._get_hybrid_page_component_keys(
+            list(transfer.keys), transfer
+        )
+        keys = self.storage._tag_keys(keys)
+        ptrs, sizes = self.storage._build_pool_buffer_meta(
+            self.pools[transfer.name],
+            transfer.host_indices,
+            keys,
+            multiplier,
+            None,
+        )
+        return keys, ptrs, sizes
+
+    def _get_prepared_pool(self, prepared) -> bool:
+        keys, ptrs, sizes = prepared
+        received = self.storage._get_batch_zero_copy_impl(keys, ptrs, sizes)
+        return list(received) == [
+            sum(size) if isinstance(size, list) else size for size in sizes
+        ]
+
     def load_all_layers(self, transfers: list[PoolTransfer]) -> bool:
         for transfer in transfers:
-            keys, multiplier = self.storage._get_hybrid_page_component_keys(
-                list(transfer.keys), transfer
-            )
-            keys = self.storage._tag_keys(keys)
-            ptrs, sizes = self.storage._build_pool_buffer_meta(
-                self.pools[transfer.name],
-                transfer.host_indices,
-                keys,
-                multiplier,
-                None,
-            )
-            received = self.storage._get_batch_zero_copy_impl(keys, ptrs, sizes)
-            # Require every byte of every layer, including short reads.
-            if list(received) != [sum(s) if isinstance(s, list) else s for s in sizes]:
+            if not self._get_prepared_pool(self._prepare_pool_get(transfer)):
                 return False
         return True
+
+    def _prepare_first_prefetch_get(self, task):
+        _, transfers, ready = task
+        ready.synchronize()
+        return self._prepare_pool_get(transfers[0])
+
+    def _take_prefetch(self, *, block: bool):
+        while True:
+            task = self.load_queue.get(block=block)
+            if task is None or task[0].set_running_or_notify_cancel():
+                return task
+            self.load_queue.task_done()
+
+    def _prefetch_load_thread(self) -> None:
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            next_request = None
+            while True:
+                task, first = (
+                    next_request
+                    if next_request is not None
+                    else (self._take_prefetch(block=True), None)
+                )
+                next_request = None
+                try:
+                    if task is None:
+                        return
+
+                    completion, transfers, _ = task
+                    pending = None
+                    success = False
+                    try:
+                        prepared = (
+                            first.result()
+                            if first is not None
+                            else self._prepare_first_prefetch_get(task)
+                        )
+                        for index in range(1, len(transfers) + 1):
+                            if index < len(transfers):
+                                pending = executor.submit(
+                                    self._prepare_pool_get, transfers[index]
+                                )
+                            else:
+                                try:
+                                    following = self._take_prefetch(block=False)
+                                except Empty:
+                                    pass
+                                else:
+                                    next_request = (following, None)
+                                    if following is not None:
+                                        next_request = (
+                                            following,
+                                            executor.submit(
+                                                self._prepare_first_prefetch_get,
+                                                following,
+                                            ),
+                                        )
+
+                            if not self._get_prepared_pool(prepared):
+                                break
+                            if pending is not None:
+                                prepared = pending.result()
+                                pending = None
+                        else:
+                            success = True
+                    except BaseException:
+                        logger.exception("Mooncake prefetch load failed")
+                    finally:
+                        # Keep the pages live until pending preparation stops.
+                        if pending is not None and not pending.cancel():
+                            pending.exception()
+                        completion.set_result(success)
+                finally:
+                    self.load_queue.task_done()
 
     def cancel_queued_load(self, rid: str) -> bool:
         return self.pending_loads.pop(rid, None) is not None
