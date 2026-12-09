@@ -271,63 +271,70 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
             sum(size) if isinstance(size, list) else size for size in sizes
         ]
 
-    def _prepare_prefetch_request(self, *, block: bool):
+    def _take_prefetch(self, *, block: bool):
         while True:
-            try:
-                task = self.load_queue.get(block=block)
-            except Empty:
-                return None
-            if task is None:
-                return None, None
-
-            completion, transfers, ready = task
-            if completion.set_running_or_notify_cancel():
-                try:
-                    ready.synchronize()
-                    return task, self._prepare_pool_get(transfers[0])
-                except BaseException as error:
-                    # Report lookahead failures in queue order on the read thread.
-                    return task, error
+            task = self.load_queue.get(block=block)
+            if task is None or task[0].set_running_or_notify_cancel():
+                return task
             self.load_queue.task_done()
+
+    def _prepare_first_prefetch_get(self, task):
+        _, transfers, ready = task
+        ready.synchronize()
+        return self._prepare_pool_get(transfers[0])
 
     def _prefetch_load_thread(self) -> None:
         with ThreadPoolExecutor(max_workers=1) as executor:
-            next_request = None
-            while True:
-                request = next_request.result() if next_request is not None else None
-                next_request = None
-                if request is None:
-                    request = self._prepare_prefetch_request(block=True)
-                task, prepared = request
-                if task is None:
-                    self.load_queue.task_done()
-                    return
-
+            task = self._take_prefetch(block=True)
+            first = None
+            while task is not None:
                 completion, transfers, _ = task
-                pending = None
+                next_load = None
+                prepared_next = None
                 success = False
                 try:
-                    if isinstance(prepared, BaseException):
-                        raise prepared
+                    prepared = (
+                        first.result()
+                        if first is not None
+                        else self._prepare_first_prefetch_get(task)
+                    )
                     for transfer in transfers[1:]:
-                        pending = executor.submit(self._prepare_pool_get, transfer)
+                        prepared_next = executor.submit(self._prepare_pool_get, transfer)
                         if not self._get_prepared_pool(prepared):
                             break
-                        prepared = pending.result()
-                        pending = None
+                        prepared = prepared_next.result()
+                        prepared_next = None
                     else:
-                        next_request = executor.submit(
-                            self._prepare_prefetch_request, block=False
-                        )
+                        try:
+                            following = self._take_prefetch(block=False)
+                        except Empty:
+                            pass
+                        else:
+                            # Keep ownership even if submitting preparation fails.
+                            next_load = (following, None)
+                            if following is not None:
+                                next_load = (
+                                    following,
+                                    executor.submit(
+                                        self._prepare_first_prefetch_get, following
+                                    ),
+                                )
                         success = self._get_prepared_pool(prepared)
                 except BaseException:
                     logger.exception("Mooncake prefetch load failed")
                 finally:
                     # Keep the pages live until pending preparation stops.
-                    if pending is not None and not pending.cancel():
-                        pending.exception()
+                    if prepared_next is not None and not prepared_next.cancel():
+                        prepared_next.exception()
                     completion.set_result(success)
                     self.load_queue.task_done()
+
+                task, first = (
+                    next_load
+                    if next_load is not None
+                    else (self._take_prefetch(block=True), None)
+                )
+            self.load_queue.task_done()
 
     def cancel_queued_load(self, rid: str) -> bool:
         return self.pending_loads.pop(rid, None) is not None
