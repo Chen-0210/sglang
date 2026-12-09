@@ -262,11 +262,23 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
         )
         return keys, ptrs, sizes
 
-    def _read_kv_into_buffers(self, keys, ptrs, sizes) -> bool:
-        received = self.storage._get_batch_zero_copy_impl(keys, ptrs, sizes)
-        return list(received) == [
-            sum(size) if isinstance(size, list) else size for size in sizes
-        ]
+    def _read_kv_into_buffers(self, keys, ptrs, sizes, completion=None) -> bool:
+        try:
+            received = self.storage._get_batch_zero_copy_impl(keys, ptrs, sizes)
+            success = list(received) == [
+                sum(size) if isinstance(size, list) else size for size in sizes
+            ]
+        except BaseException:
+            if completion is None:
+                raise
+            logger.exception("Mooncake final prefetch GET failed")
+            success = False
+        if completion is not None:
+            try:
+                completion.set_result(success)
+            finally:
+                self.load_queue.task_done()
+        return success
 
     def cancel_queued_load(self, rid: str) -> bool:
         return self.pending_loads.pop(rid, None) is not None
@@ -348,67 +360,43 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
             )
 
     def load_thread_func(self) -> None:
-        with ThreadPoolExecutor(max_workers=1) as executor:
-            # Empty means no lookahead; None is the queue's shutdown item.
-            next_task = Empty
-            first = None
+        with ThreadPoolExecutor(max_workers=1) as reader:
+            last_read = None
             while True:
-                task = self.load_queue.get() if next_task is Empty else next_task
-                next_task = Empty
+                task = self.load_queue.get()
+                finish_here = True
                 try:
                     if task is None:
                         return
                     completion, transfers, ready = task
                     if not isinstance(completion, Future):
+                        if last_read is not None:
+                            last_read.exception()
                         ready.synchronize()
                         self.load_layer_wise(completion, list(transfers.values()))
                         continue
-
-                    if first is None:
-                        if not completion.set_running_or_notify_cancel():
-                            continue
-                        buffers = self._prepare_pool_get(transfers[0], ready)
-                    else:
-                        prepared_first, first = first, None
-                        buffers = prepared_first.result()
-
-                    for component in transfers[1:]:
-                        upcoming = executor.submit(self._prepare_pool_get, component)
-                        try:
-                            if not self._read_kv_into_buffers(*buffers):
-                                break
-                        finally:
-                            # The request owns these pages until preparation stops.
-                            upcoming.exception()
-                        buffers = upcoming.result()
-                    else:
-                        try:
-                            next_task = self.load_queue.get_nowait()
-                        except Empty:
-                            pass
-                        if next_task is not Empty and next_task is not None:
-                            next_completion, components, next_ready = next_task
-                            if isinstance(next_completion, Future):
-                                if next_completion.set_running_or_notify_cancel():
-                                    try:
-                                        first = executor.submit(
-                                            self._prepare_pool_get,
-                                            components[0],
-                                            next_ready,
-                                        )
-                                    except RuntimeError:
-                                        next_completion.set_result(False)
-                                        self.load_queue.task_done()
-                                        next_task = Empty
-                                        logger.exception(
-                                            "Mooncake prefetch preparation failed"
-                                        )
-                                else:
-                                    self.load_queue.task_done()
-                                    next_task = Empty
-                        completion.set_result(self._read_kv_into_buffers(*buffers))
+                    if not completion.set_running_or_notify_cancel():
                         continue
-                    completion.set_result(False)
+
+                    buffers = self._prepare_pool_get(transfers[0], ready)
+                    if last_read is not None:
+                        last_read.exception()
+                    for component in transfers[1:]:
+                        reading = reader.submit(self._read_kv_into_buffers, *buffers)
+                        try:
+                            buffers = self._prepare_pool_get(component)
+                        finally:
+                            # Drain the write before this request can release its pages.
+                            complete = reading.result()
+                        if not complete:
+                            completion.set_result(False)
+                            break
+                    else:
+                        # The final GET completes this request while we prepare the next.
+                        last_read = reader.submit(
+                            self._read_kv_into_buffers, *buffers, completion=completion
+                        )
+                        finish_here = False
                 except BaseException as error:
                     if isinstance(completion, Future):
                         completion.set_result(False)
@@ -416,7 +404,8 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
                         self.layer_done_counter.fail(completion, error)
                     logger.exception("Mooncake load batch failed")
                 finally:
-                    self.load_queue.task_done()
+                    if finish_here:
+                        self.load_queue.task_done()
 
     def load_layer_wise(
         self, counter_index: int, request_transfers: list[list[PoolTransfer]]

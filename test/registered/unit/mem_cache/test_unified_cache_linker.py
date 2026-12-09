@@ -2356,9 +2356,9 @@ class TestTransferReadyEvents(CustomTestCase):
                 order.component_keys.return_value = (["key"], 1)
                 linker.storage._tag_keys.return_value = ["key"]
                 linker.storage._build_pool_buffer_meta.return_value = ([1024], [64])
-                linker._read_kv_into_buffers = order.read_kv_into_buffers
+                linker.storage._get_batch_zero_copy_impl = order.get
                 buffers = (["key"], [1024], [64])
-                order.read_kv_into_buffers.return_value = True
+                order.get.return_value = [64]
                 linker.layer_done_counter = MagicMock()
                 linker.layer_done_counter.update_producer.return_value = 3
                 linker.mla_broadcaster = None
@@ -2375,7 +2375,7 @@ class TestTransferReadyEvents(CustomTestCase):
                     completion = linker.prefetch(["transfer"])
                     load_calls = [
                         call.component_keys(["key"], transfer),
-                        call.read_kv_into_buffers(*buffers),
+                        call.get(*buffers),
                     ]
                 else:
                     self.assertEqual(linker.start_layer_wise_loading(), 3)
