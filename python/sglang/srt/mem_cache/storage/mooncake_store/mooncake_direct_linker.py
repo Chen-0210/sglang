@@ -365,63 +365,73 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
                 ready,
             )
 
+    def _read_prefetch_until_last(self, task, first, executor: ThreadPoolExecutor):
+        """Read earlier components and return the prepared GET for the last one."""
+        _, transfers, _ = task
+        prepared = (
+            first.result()
+            if first is not None
+            else self._prepare_first_prefetch_get(task)
+        )
+        prepared_next = None
+        try:
+            for transfer in transfers[1:]:
+                prepared_next = executor.submit(self._prepare_pool_get, transfer)
+                if not self._get_prepared_pool(prepared):
+                    return None
+                prepared = prepared_next.result()
+                prepared_next = None
+            return prepared
+        finally:
+            # Keep the pages live until pending preparation stops.
+            if prepared_next is not None and not prepared_next.cancel():
+                prepared_next.exception()
+
     def load_thread_func(self) -> None:
         with ThreadPoolExecutor(max_workers=1) as executor:
-            task, prefetch = self._take_load(block=True)
-            first = None
-            while task is not None:
+            next_load = None
+            next_first = None
+            while True:
+                if next_load is None:
+                    next_load = self._take_load(block=True)
+                task, prefetch = next_load
+                first = next_first
+                next_load = next_first = None
+                if task is None:
+                    self.load_queue.task_done()
+                    return
+
                 completion, pending, ready = task
-                next_load = None
-                next_first = None
-                prepared_next = None
-                success = False
                 try:
-                    if prefetch:
-                        prepared = (
-                            first.result()
-                            if first is not None
-                            else self._prepare_first_prefetch_get(task)
-                        )
-                        for transfer in pending[1:]:
-                            prepared_next = executor.submit(
-                                self._prepare_pool_get, transfer
-                            )
-                            if not self._get_prepared_pool(prepared):
-                                break
-                            prepared = prepared_next.result()
-                            prepared_next = None
-                        else:
-                            next_load = self._take_load(block=False)
-                            if next_load is not None and next_load[1]:
-                                next_first = executor.submit(
-                                    self._prepare_first_prefetch_get, next_load[0]
-                                )
-                            success = self._get_prepared_pool(prepared)
-                    else:
+                    if not prefetch:
                         ready.synchronize()
                         self.load_layer_wise(completion, list(pending.values()))
+                        continue
+
+                    last_get = self._read_prefetch_until_last(task, first, executor)
+                    if last_get is None:
+                        completion.set_result(False)
+                        continue
+
+                    next_load = self._take_load(block=False)
+                    if next_load is not None:
+                        following, following_prefetch = next_load
+                        if following_prefetch:
+                            next_first = executor.submit(
+                                self._prepare_first_prefetch_get, following
+                            )
+                    completion.set_result(self._get_prepared_pool(last_get))
                 except BaseException as error:
-                    if not prefetch:
+                    if prefetch:
+                        completion.set_result(False)
+                    else:
                         self.layer_done_counter.fail(completion, error)
                     logger.exception(
                         "Mooncake %s load batch failed",
                         "prefetch" if prefetch else "layer-wise",
                     )
                 finally:
-                    # Keep the pages live until pending preparation stops.
-                    if prepared_next is not None and not prepared_next.cancel():
-                        prepared_next.exception()
-                    if prefetch:
-                        completion.set_result(success)
                     self.load_queue.task_done()
-
-                task, prefetch = (
-                    next_load
-                    if next_load is not None
-                    else self._take_load(block=True)
-                )
-                first = next_first
-            self.load_queue.task_done()
 
     def load_layer_wise(
         self, counter_index: int, request_transfers: list[list[PoolTransfer]]
