@@ -2349,9 +2349,16 @@ class TestTransferReadyEvents(CustomTestCase):
                     [order.indices_ready, order.forward_done]
                 )
                 linker.load_layer_wise = order.load_layer_wise
-                linker._prepare_pool_get = order.prepare_pool_get
-                linker._get_prepared_pool = order.get_prepared_pool
-                order.get_prepared_pool.return_value = True
+                transfer = SimpleNamespace(name="kv", keys=["key"], host_indices=[0])
+                linker.storage = MagicMock()
+                linker.pools = {"kv": object()}
+                linker.storage._get_hybrid_page_component_keys = order.component_keys
+                order.component_keys.return_value = (["key"], 1)
+                linker.storage._tag_keys.return_value = ["key"]
+                linker.storage._build_pool_buffer_meta.return_value = ([1024], [64])
+                linker._read_kv_into_buffers = order.read_kv_into_buffers
+                buffers = (["key"], [1024], [64])
+                order.read_kv_into_buffers.return_value = True
                 linker.layer_done_counter = MagicMock()
                 linker.layer_done_counter.update_producer.return_value = 3
                 linker.mla_broadcaster = None
@@ -2363,12 +2370,12 @@ class TestTransferReadyEvents(CustomTestCase):
                     linker.load_mode = "prefetch"
                     linker.load_thread = MagicMock()
                     linker.pool_group = SimpleNamespace(
-                        resolve_transfers=lambda *args, **kwargs: ["transfer"]
+                        resolve_transfers=lambda *args, **kwargs: [transfer]
                     )
                     completion = linker.prefetch(["transfer"])
                     load_calls = [
-                        call.prepare_pool_get("transfer"),
-                        call.get_prepared_pool(order.prepare_pool_get.return_value),
+                        call.component_keys(["key"], transfer),
+                        call.read_kv_into_buffers(*buffers),
                     ]
                 else:
                     self.assertEqual(linker.start_layer_wise_loading(), 3)
