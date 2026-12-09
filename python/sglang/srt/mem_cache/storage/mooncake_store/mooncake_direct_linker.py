@@ -285,9 +285,9 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
                 try:
                     ready.synchronize()
                     return task, self._prepare_pool_get(transfers[0])
-                except BaseException:
-                    logger.exception("Mooncake prefetch preparation failed")
-                    completion.set_result(False)
+                except BaseException as error:
+                    # Report lookahead failures in queue order on the read thread.
+                    return task, error
             self.load_queue.task_done()
 
     def _prefetch_load_thread(self) -> None:
@@ -307,6 +307,8 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
                 pending = None
                 success = False
                 try:
+                    if isinstance(prepared, BaseException):
+                        raise prepared
                     for transfer in transfers[1:]:
                         pending = executor.submit(self._prepare_pool_get, transfer)
                         if not self._get_prepared_pool(prepared):
