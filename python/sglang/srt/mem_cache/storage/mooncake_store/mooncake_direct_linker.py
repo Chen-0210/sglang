@@ -170,11 +170,7 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
             self.load_threads, thread_name_prefix=f"mooncake-load-io-tp{tp_rank}"
         )
         self.load_thread = threading.Thread(
-            target=(
-                self._prefetch_load_thread
-                if self.load_mode == "prefetch"
-                else self.load_thread_func
-            ),
+            target=self.load_thread_func,
             daemon=True,
             name=f"mooncake-load-tp{tp_rank}",
         )
@@ -271,70 +267,24 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
             sum(size) if isinstance(size, list) else size for size in sizes
         ]
 
-    def _take_prefetch(self, *, block: bool):
+    def _take_load(self, *, block: bool):
         while True:
-            task = self.load_queue.get(block=block)
-            if task is None or task[0].set_running_or_notify_cancel():
-                return task
+            try:
+                task = self.load_queue.get(block=block)
+            except Empty:
+                return None
+            if task is None:
+                return None, False
+            completion, _, _ = task
+            prefetch = isinstance(completion, Future)
+            if not prefetch or completion.set_running_or_notify_cancel():
+                return task, prefetch
             self.load_queue.task_done()
 
     def _prepare_first_prefetch_get(self, task):
         _, transfers, ready = task
         ready.synchronize()
         return self._prepare_pool_get(transfers[0])
-
-    def _prefetch_load_thread(self) -> None:
-        with ThreadPoolExecutor(max_workers=1) as executor:
-            task = self._take_prefetch(block=True)
-            first = None
-            while task is not None:
-                completion, transfers, _ = task
-                next_load = None
-                prepared_next = None
-                success = False
-                try:
-                    prepared = (
-                        first.result()
-                        if first is not None
-                        else self._prepare_first_prefetch_get(task)
-                    )
-                    for transfer in transfers[1:]:
-                        prepared_next = executor.submit(self._prepare_pool_get, transfer)
-                        if not self._get_prepared_pool(prepared):
-                            break
-                        prepared = prepared_next.result()
-                        prepared_next = None
-                    else:
-                        try:
-                            following = self._take_prefetch(block=False)
-                        except Empty:
-                            pass
-                        else:
-                            # Keep ownership even if submitting preparation fails.
-                            next_load = (following, None)
-                            if following is not None:
-                                next_load = (
-                                    following,
-                                    executor.submit(
-                                        self._prepare_first_prefetch_get, following
-                                    ),
-                                )
-                        success = self._get_prepared_pool(prepared)
-                except BaseException:
-                    logger.exception("Mooncake prefetch load failed")
-                finally:
-                    # Keep the pages live until pending preparation stops.
-                    if prepared_next is not None and not prepared_next.cancel():
-                        prepared_next.exception()
-                    completion.set_result(success)
-                    self.load_queue.task_done()
-
-                task, first = (
-                    next_load
-                    if next_load is not None
-                    else (self._take_prefetch(block=True), None)
-                )
-            self.load_queue.task_done()
 
     def cancel_queued_load(self, rid: str) -> bool:
         return self.pending_loads.pop(rid, None) is not None
@@ -416,20 +366,62 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
             )
 
     def load_thread_func(self) -> None:
-        while True:
-            task = self.load_queue.get()
-            try:
-                if task is None:
-                    return
-                counter_index, pending, ready = task
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            task, prefetch = self._take_load(block=True)
+            first = None
+            while task is not None:
+                completion, pending, ready = task
+                next_load = None
+                next_first = None
+                prepared_next = None
+                success = False
                 try:
-                    ready.synchronize()
-                    self.load_layer_wise(counter_index, list(pending.values()))
+                    if prefetch:
+                        prepared = (
+                            first.result()
+                            if first is not None
+                            else self._prepare_first_prefetch_get(task)
+                        )
+                        for transfer in pending[1:]:
+                            prepared_next = executor.submit(
+                                self._prepare_pool_get, transfer
+                            )
+                            if not self._get_prepared_pool(prepared):
+                                break
+                            prepared = prepared_next.result()
+                            prepared_next = None
+                        else:
+                            next_load = self._take_load(block=False)
+                            if next_load is not None and next_load[1]:
+                                next_first = executor.submit(
+                                    self._prepare_first_prefetch_get, next_load[0]
+                                )
+                            success = self._get_prepared_pool(prepared)
+                    else:
+                        ready.synchronize()
+                        self.load_layer_wise(completion, list(pending.values()))
                 except BaseException as error:
-                    self.layer_done_counter.fail(counter_index, error)
-                    logger.exception("Mooncake layer-wise load batch failed")
-            finally:
-                self.load_queue.task_done()
+                    if not prefetch:
+                        self.layer_done_counter.fail(completion, error)
+                    logger.exception(
+                        "Mooncake %s load batch failed",
+                        "prefetch" if prefetch else "layer-wise",
+                    )
+                finally:
+                    # Keep the pages live until pending preparation stops.
+                    if prepared_next is not None and not prepared_next.cancel():
+                        prepared_next.exception()
+                    if prefetch:
+                        completion.set_result(success)
+                    self.load_queue.task_done()
+
+                task, prefetch = (
+                    next_load
+                    if next_load is not None
+                    else self._take_load(block=True)
+                )
+                first = next_first
+            self.load_queue.task_done()
 
     def load_layer_wise(
         self, counter_index: int, request_transfers: list[list[PoolTransfer]]

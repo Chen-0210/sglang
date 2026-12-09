@@ -2366,17 +2366,15 @@ class TestTransferReadyEvents(CustomTestCase):
                         resolve_transfers=lambda *args, **kwargs: ["transfer"]
                     )
                     completion = linker.prefetch(["transfer"])
-                    run_loader = linker._prefetch_load_thread
                     load_calls = [
                         call.prepare_pool_get("transfer"),
                         call.get_prepared_pool(order.prepare_pool_get.return_value),
                     ]
                 else:
                     self.assertEqual(linker.start_layer_wise_loading(), 3)
-                    run_loader = linker.load_thread_func
                     load_calls = [call.load_layer_wise(3, [["transfer"]])]
                 linker.load_queue.put(None)
-                run_loader()
+                linker.load_thread_func()
                 self.assertEqual(
                     order.mock_calls,
                     [
