@@ -1,0 +1,33 @@
+python/sglang/srt/mem_cache/storage/mooncake_store/mooncake_direct_linker.py
+  s_93cc5dba10dbb8::t_624c00453789ae 249-251,352-354,356-357,361-362,364,367-409,411,413
+  s_93cc5dba10dbb8::t_bb1273e80aecaa 265
+  s_93cc5dba10dbb8::t_ba5d36abb36eda 359-360,417
+test/registered/unit/mem_cache/test_unified_cache_linker.py
+  s_93cc5dba10dbb8::t_624c00453789ae 2352-2358,2373,2377
+  s_93cc5dba10dbb8::t_bb1273e80aecaa 2359-2361,2378
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d8b8998e4630dc73bfa9eb43eff3276146411598",
+  "prompts": {},
+  "sessions": {
+    "s_93cc5dba10dbb8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eba-37fc-7501-8589-e00e80e92b80",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "chenjincong <chenjincong@U-KY9PH6XW-0159.local>"
+    }
+  },
+  "trace_turns": {
+    "t_09673ab415e826": 325,
+    "t_0ccb717cf656bc": 319,
+    "t_624c00453789ae": 329,
+    "t_8fea11c5c01071": 328,
+    "t_ba5d36abb36eda": 321,
+    "t_bb1273e80aecaa": 326,
+    "t_f9a09c651fa8cd": 319
+  }
+}
