@@ -271,12 +271,6 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
             sum(size) if isinstance(size, list) else size for size in sizes
         ]
 
-    def load_all_layers(self, transfers: list[PoolTransfer]) -> bool:
-        for transfer in transfers:
-            if not self._get_prepared_pool(self._prepare_pool_get(transfer)):
-                return False
-        return True
-
     def _prepare_first_prefetch_get(self, task):
         _, transfers, ready = task
         ready.synchronize()
@@ -435,25 +429,13 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
             try:
                 if task is None:
                     return
-                completion, pending, ready = task
-                prefetch = isinstance(completion, Future)
-                if prefetch and not completion.set_running_or_notify_cancel():
-                    continue
+                counter_index, pending, ready = task
                 try:
                     ready.synchronize()
-                    if prefetch:
-                        completion.set_result(self.load_all_layers(pending))
-                    else:
-                        self.load_layer_wise(completion, list(pending.values()))
+                    self.load_layer_wise(counter_index, list(pending.values()))
                 except BaseException as error:
-                    if prefetch:
-                        completion.set_result(False)
-                    else:
-                        self.layer_done_counter.fail(completion, error)
-                    logger.exception(
-                        "Mooncake %s load batch failed",
-                        "prefetch" if prefetch else "layer-wise",
-                    )
+                    self.layer_done_counter.fail(counter_index, error)
+                    logger.exception("Mooncake layer-wise load batch failed")
             finally:
                 self.load_queue.task_done()
 
