@@ -358,10 +358,9 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
             )
 
     def load_all_layers(
-        self, transfers: list[PoolTransfer], ready, completion, previous_read
+        self, transfers: list[PoolTransfer], completion, previous_read
     ) -> Future | None:
         """Return the final GET, or None if an earlier component was short."""
-        ready.synchronize()
         current_args = self._prepare_pool_get(transfers[0])
         if previous_read is not None:
             wait([previous_read])
@@ -396,15 +395,15 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
                         wait([last_read])
                     return
                 completion, transfers, ready = task
+                if is_prefetch and not completion.set_running_or_notify_cancel():
+                    continue
+                ready.synchronize()
                 if is_prefetch:
-                    if not completion.set_running_or_notify_cancel():
-                        continue
                     last_read = self.load_all_layers(
-                        transfers, ready, completion, last_read
+                        transfers, completion, last_read
                     )
                     finish_here = last_read is None
                 else:
-                    ready.synchronize()
                     self.load_layer_wise(completion, list(transfers.values()))
             except BaseException as error:
                 if is_prefetch:
