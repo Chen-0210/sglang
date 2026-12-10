@@ -386,32 +386,24 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
     def load_thread_func(self) -> None:
         is_prefetch = self.load_mode == "prefetch"
         last_read = None
-        while True:
-            task = self.load_queue.get()
-            finish_here = True
+        for completion, transfers, ready in iter(self.load_queue.get, None):
             try:
-                if task is None:
-                    return
-                completion, transfers, ready = task
-                if is_prefetch and not completion.set_running_or_notify_cancel():
-                    continue
-                ready.synchronize()
-                if is_prefetch:
-                    last_read = self.load_all_layers(
-                        transfers, completion, last_read
-                    )
-                    finish_here = last_read is None
-                else:
-                    self.load_layer_wise(completion, list(transfers.values()))
+                if not is_prefetch or completion.set_running_or_notify_cancel():
+                    ready.synchronize()
+                    if is_prefetch:
+                        last_read = self.load_all_layers(transfers, completion, last_read)
+                        if last_read is not None:
+                            continue  # The final GET calls task_done().
+                    else:
+                        self.load_layer_wise(completion, list(transfers.values()))
             except BaseException as error:
                 if is_prefetch:
                     completion.set_result(False)
                 else:
                     self.layer_done_counter.fail(completion, error)
                 logger.exception("Mooncake load batch failed")
-            finally:
-                if finish_here:
-                    self.load_queue.task_done()
+            self.load_queue.task_done()
+        self.load_queue.task_done()
 
     def load_layer_wise(
         self, counter_index: int, request_transfers: list[list[PoolTransfer]]
