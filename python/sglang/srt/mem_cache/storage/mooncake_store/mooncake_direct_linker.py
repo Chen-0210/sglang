@@ -391,8 +391,6 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
             finish_here = True
             try:
                 if task is None:
-                    if last_read is not None:
-                        wait([last_read])
                     return
                 completion, transfers, ready = task
                 if is_prefetch and not completion.set_running_or_notify_cancel():
