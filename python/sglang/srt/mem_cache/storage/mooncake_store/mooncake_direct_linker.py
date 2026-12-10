@@ -364,7 +364,7 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
         ready.synchronize()
         current_args = self._prepare_pool_get(transfers[0])
         if previous_read is not None:
-            previous_read.exception()
+            wait([previous_read])
 
         for next_component in transfers[1:]:
             current_get = self.load_io_executor.submit(
@@ -393,7 +393,7 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
             try:
                 if task is None:
                     if last_read is not None:
-                        last_read.exception()
+                        wait([last_read])
                     return
                 completion, transfers, ready = task
                 if is_prefetch:
