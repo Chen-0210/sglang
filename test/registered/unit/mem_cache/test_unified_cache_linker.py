@@ -234,6 +234,8 @@ class TestMooncakePrefetch(CustomTestCase):
         linker.storage.config_prefix = None
         linker.storage.mla_suffix = "cp0_pp0"
         linker.storage.store = SimpleNamespace(batch_get_into_multi_buffers=read)
+        linker.load_io_executor = ThreadPoolExecutor(max_workers=2)
+        self.addCleanup(linker.load_io_executor.shutdown)
         linker.load_thread = threading.Thread(target=linker.load_thread_func)
         linker.load_thread.start()
 
@@ -2367,6 +2369,8 @@ class TestTransferReadyEvents(CustomTestCase):
                 linker.stats = {"load": 0}
                 linker.load_queue = queue.Queue()
                 if prefetch:
+                    linker.load_io_executor = ThreadPoolExecutor(max_workers=2)
+                    self.addCleanup(linker.load_io_executor.shutdown)
                     linker.load_mode = "prefetch"
                     linker.load_thread = MagicMock()
                     linker.pool_group = SimpleNamespace(

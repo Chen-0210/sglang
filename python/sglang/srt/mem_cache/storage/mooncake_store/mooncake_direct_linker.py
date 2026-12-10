@@ -360,7 +360,7 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
             )
 
     def load_all_layers(
-        self, reader, transfers: list[PoolTransfer], ready, completion, previous_read
+        self, transfers: list[PoolTransfer], ready, completion, previous_read
     ) -> Future | None:
         """Return the final GET, or None if an earlier component was short."""
         buffers = self._prepare_pool_get(transfers[0], ready)
@@ -368,7 +368,9 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
             previous_read.exception()
 
         for component in transfers[1:]:
-            reading = reader.submit(self._read_kv_into_buffers, *buffers)
+            reading = self.load_io_executor.submit(
+                self._read_kv_into_buffers, *buffers
+            )
             try:
                 buffers = self._prepare_pool_get(component)
             finally:
@@ -378,42 +380,43 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
                 completion.set_result(False)
                 return None
 
-        return reader.submit(
+        return self.load_io_executor.submit(
             self._read_kv_into_buffers, *buffers, completion=completion
         )
 
     def load_thread_func(self) -> None:
-        with ThreadPoolExecutor(max_workers=1) as reader:
-            last_read = None
-            while True:
-                task = self.load_queue.get()
-                finish_here = True
-                try:
-                    if task is None:
-                        return
-                    completion, transfers, ready = task
-                    is_prefetch = isinstance(completion, Future)
-                    if is_prefetch:
-                        if not completion.set_running_or_notify_cancel():
-                            continue
-                        last_read = self.load_all_layers(
-                            reader, transfers, ready, completion, last_read
-                        )
-                        finish_here = last_read is None
-                    else:
-                        if last_read is not None:
-                            last_read.exception()
-                        ready.synchronize()
-                        self.load_layer_wise(completion, list(transfers.values()))
-                except BaseException as error:
-                    if is_prefetch:
-                        completion.set_result(False)
-                    else:
-                        self.layer_done_counter.fail(completion, error)
-                    logger.exception("Mooncake load batch failed")
-                finally:
-                    if finish_here:
-                        self.load_queue.task_done()
+        last_read = None
+        while True:
+            task = self.load_queue.get()
+            finish_here = True
+            try:
+                if task is None:
+                    if last_read is not None:
+                        last_read.exception()
+                    return
+                completion, transfers, ready = task
+                is_prefetch = isinstance(completion, Future)
+                if is_prefetch:
+                    if not completion.set_running_or_notify_cancel():
+                        continue
+                    last_read = self.load_all_layers(
+                        transfers, ready, completion, last_read
+                    )
+                    finish_here = last_read is None
+                else:
+                    if last_read is not None:
+                        last_read.exception()
+                    ready.synchronize()
+                    self.load_layer_wise(completion, list(transfers.values()))
+            except BaseException as error:
+                if is_prefetch:
+                    completion.set_result(False)
+                else:
+                    self.layer_done_counter.fail(completion, error)
+                logger.exception("Mooncake load batch failed")
+            finally:
+                if finish_here:
+                    self.load_queue.task_done()
 
     def load_layer_wise(
         self, counter_index: int, request_transfers: list[list[PoolTransfer]]
