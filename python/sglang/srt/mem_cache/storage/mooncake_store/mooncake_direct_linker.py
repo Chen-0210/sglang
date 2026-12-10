@@ -392,21 +392,21 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
                     if task is None:
                         return
                     completion, transfers, ready = task
-                    if not isinstance(completion, Future):
+                    is_prefetch = isinstance(completion, Future)
+                    if is_prefetch:
+                        if not completion.set_running_or_notify_cancel():
+                            continue
+                        last_read = self.load_all_layers(
+                            reader, transfers, ready, completion, last_read
+                        )
+                        finish_here = last_read is None
+                    else:
                         if last_read is not None:
                             last_read.exception()
                         ready.synchronize()
                         self.load_layer_wise(completion, list(transfers.values()))
-                        continue
-                    if not completion.set_running_or_notify_cancel():
-                        continue
-
-                    last_read = self.load_all_layers(
-                        reader, transfers, ready, completion, last_read
-                    )
-                    finish_here = last_read is None
                 except BaseException as error:
-                    if isinstance(completion, Future):
+                    if is_prefetch:
                         completion.set_result(False)
                     else:
                         self.layer_done_counter.fail(completion, error)
