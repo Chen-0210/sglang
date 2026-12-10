@@ -246,9 +246,7 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
         self.load_queue.put((future, expanded, ready))
         return future
 
-    def _prepare_pool_get(self, transfer: PoolTransfer, ready=None):
-        if ready is not None:
-            ready.synchronize()
+    def _prepare_pool_get(self, transfer: PoolTransfer):
         keys, multiplier = self.storage._get_hybrid_page_component_keys(
             list(transfer.keys), transfer
         )
@@ -363,25 +361,27 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
         self, transfers: list[PoolTransfer], ready, completion, previous_read
     ) -> Future | None:
         """Return the final GET, or None if an earlier component was short."""
-        buffers = self._prepare_pool_get(transfers[0], ready)
+        ready.synchronize()
+        current_args = self._prepare_pool_get(transfers[0])
         if previous_read is not None:
             previous_read.exception()
 
-        for component in transfers[1:]:
-            reading = self.load_io_executor.submit(
-                self._read_kv_into_buffers, *buffers
+        for next_component in transfers[1:]:
+            current_get = self.load_io_executor.submit(
+                self._read_kv_into_buffers, *current_args
             )
             try:
-                buffers = self._prepare_pool_get(component)
+                next_args = self._prepare_pool_get(next_component)
             finally:
                 # Finish the write before the caller can release these pages.
-                complete = reading.result()
-            if not complete:
+                fully_read = current_get.result()
+            if not fully_read:
                 completion.set_result(False)
                 return None
+            current_args = next_args
 
         return self.load_io_executor.submit(
-            self._read_kv_into_buffers, *buffers, completion=completion
+            self._read_kv_into_buffers, *current_args, completion=completion
         )
 
     def load_thread_func(self) -> None:
