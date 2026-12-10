@@ -385,6 +385,7 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
         )
 
     def load_thread_func(self) -> None:
+        is_prefetch = self.load_mode == "prefetch"
         last_read = None
         while True:
             task = self.load_queue.get()
@@ -395,7 +396,6 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
                         last_read.exception()
                     return
                 completion, transfers, ready = task
-                is_prefetch = isinstance(completion, Future)
                 if is_prefetch:
                     if not completion.set_running_or_notify_cancel():
                         continue
@@ -404,8 +404,6 @@ class MooncakeDirectLinker(UnifiedCacheLinker):
                     )
                     finish_here = last_read is None
                 else:
-                    if last_read is not None:
-                        last_read.exception()
                     ready.synchronize()
                     self.load_layer_wise(completion, list(transfers.values()))
             except BaseException as error:
