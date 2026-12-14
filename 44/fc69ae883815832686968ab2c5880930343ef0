@@ -1,0 +1,58 @@
+python/sglang/srt/disaggregation/common/conn.py
+  s_1112a7aa46fb8d::t_9776058e21377f 2822-2823,3036,3038
+  s_1112a7aa46fb8d::t_70dae6b12429ed 3037,3039-3049,3077-3078
+  s_1112a7aa46fb8d::t_1de728654e2d0e 89,793-807,823-825,830-831
+  s_1112a7aa46fb8d::t_76bf95bf87a4e5 770,776-779
+python/sglang/srt/disaggregation/mooncake/conn.py
+  s_1112a7aa46fb8d::t_0d9fd837a086b1 4263,4269-4273
+  s_1112a7aa46fb8d::t_6b7ed861c0f3ac 4234-4243,4264-4268
+  s_1112a7aa46fb8d::t_2bb95783a1a239 4233,4244
+test/registered/unit/disaggregation/test_prefill_complete_integration.py
+  s_1112a7aa46fb8d::t_c5ccd4796d7012 738,747-750,758-759,771,790,806,811,829,847,863,869,874-875,881,884,891,893
+  s_1112a7aa46fb8d::t_7b2904600bfb01 862,868,870-872
+  s_1112a7aa46fb8d::t_04b39d726ec06d 753-754,757,807,849
+  s_1112a7aa46fb8d::t_d18a05a1fa7f4c 752,755-756,779-780,796,798-800,809,812-825,830-831,833,843
+  s_1112a7aa46fb8d::t_332edc4ca96c0e 802-803,853-854,864-867
+  s_1112a7aa46fb8d::t_e090a4552455ae 751
+python/sglang/srt/disaggregation/prefill.py
+  s_1112a7aa46fb8d::t_30650231d777b6 1594,1672,2020-2022,2026-2027
+  s_1112a7aa46fb8d::t_9776058e21377f 2023-2025
+  s_1112a7aa46fb8d::t_eefa27e49b6e7f 2004-2006,2629,2631-2633
+  s_1112a7aa46fb8d::t_513bca5c8057a0 2016,2610
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "44fc69ae883815832686968ab2c5880930343ef0",
+  "prompts": {},
+  "sessions": {
+    "s_1112a7aa46fb8d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27471-376a-7bb3-b0a8-0bb6b72e821d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "chenjincong <chenjincong@U-KY9PH6XW-0159.local>"
+    }
+  },
+  "trace_turns": {
+    "t_04b39d726ec06d": 4,
+    "t_0d9fd837a086b1": 4,
+    "t_1de728654e2d0e": 4,
+    "t_2bb95783a1a239": 4,
+    "t_30650231d777b6": 4,
+    "t_332edc4ca96c0e": 4,
+    "t_513bca5c8057a0": 4,
+    "t_6b7ed861c0f3ac": 4,
+    "t_70dae6b12429ed": 4,
+    "t_76bf95bf87a4e5": 4,
+    "t_7b2904600bfb01": 4,
+    "t_7ea7a202d2fb32": 4,
+    "t_9776058e21377f": 4,
+    "t_c075ebb39c3eee": 4,
+    "t_c5ccd4796d7012": 4,
+    "t_d18a05a1fa7f4c": 4,
+    "t_eefa27e49b6e7f": 4,
+    "t_ffe8390c15ffc5": 4
+  }
+}
