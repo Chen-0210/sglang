@@ -1,0 +1,22 @@
+test/registered/unit/disaggregation/test_prefill_complete_integration.py
+  s_1112a7aa46fb8d::t_cc1f705dbc822b 666
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "92e34ada73721196e03e7d74e2bf6468710ac504",
+  "prompts": {},
+  "sessions": {
+    "s_1112a7aa46fb8d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27471-376a-7bb3-b0a8-0bb6b72e821d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "chenjincong <chenjincong@U-KY9PH6XW-0159.local>"
+    }
+  },
+  "trace_turns": {
+    "t_cc1f705dbc822b": 18
+  }
+}
