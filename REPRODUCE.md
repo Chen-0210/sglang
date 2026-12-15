@@ -1,0 +1,132 @@
+# Reproduce DeepSeek-V4.1-Flash on eight H200 GPUs
+
+This branch contains the SGLang source for Sections 1–6 of our 1P1D study. One worker handles Prefill on GPUs 0–3 and another handles Decode on GPUs 4–7. Both run on the same host and use Mooncake for KV transfer. The commands below reproduce the **Section 6B** configuration. To run **6A**, change only the Decode worker’s `SGLANG_OPT_DEEPGEMM_MEGA_GATE` from `1` to `0`. Restart both workers and the router between runs.
+
+## Select a revision
+
+The two columns identify the same source trees. We removed internal email addresses from commit metadata, so use the public hashes for checkout. The branch tip adds this guide and the benchmark entry point to the final experiment.
+
+| Section | Experiment | Public checkout |
+| --- | --- | --- |
+| 1 · Baseline | `fba287ba36` | [`fba287ba36`](https://github.com/JIANGBOFENG/sglang/commit/fba287ba3613bb3d0d997b1c655bcaddd6f1e2d6) |
+| 2 · Tail CUDA graphs | `b6c13d767c` | [`1266091adb`](https://github.com/JIANGBOFENG/sglang/commit/1266091adbcd7ac0e042f44ce19d577f4c33a9e4) |
+| 3 · FP8 Decode Indexer | `77d752c6c3` | [`4a2515a1bf`](https://github.com/JIANGBOFENG/sglang/commit/4a2515a1bfa8e4bb54f77dfb16a3fdbabf174aae) |
+| 4 · MegaMoE | `2b40a66282` | [`11a5dc8b5c`](https://github.com/JIANGBOFENG/sglang/commit/11a5dc8b5cb3ca5d7bdab354fbfbe8463f511957) |
+| 5 · MegaMHC integration | `a800ad6cde` | [`aea209c433`](https://github.com/JIANGBOFENG/sglang/commit/aea209c4337575c48587393091f268b86a00197c) |
+| 5 · Measured MegaMHC, gate off | `dbe57d15f7` | [`f715fa169a`](https://github.com/JIANGBOFENG/sglang/commit/f715fa169a8f4bae45a3a406ef978ce0dc4b6a2d) |
+| 6A / 6B · DSpark and MegaGate | `71062a96b6` | [`632ee70201`](https://github.com/JIANGBOFENG/sglang/commit/632ee70201435752cd83f5a81eea2e7db3fd13e6) |
+
+For a historical configuration, use `git checkout <public-hash>` in a separate clone and apply the flags for that section of the blog. Section 5 includes MegaGate support but keeps it off. Section 6 changes the DSpark draft path, so use 6A as the control for 6B. The pending KV prefetch experiment and the separate [EPLB benchmark](https://github.com/sgl-project/sglang/pull/50710) are outside this series.
+
+## Install the Section 6 environment
+
+Use a fresh Linux environment with CUDA 13, Python 3.12, a C++20 compiler and the elfutils development headers. The experiment used PyTorch `2.14.1+cu130`, FlashInfer `0.7.6.post1`, `sglang-kernel==0.4.11` and `humming-kernels==0.1.18`. Install SGLang first, then replace its default DeepGEMM package with the source build from [DeepGEMM #205](https://github.com/sgl-project/DeepGEMM/pull/205). Use the same wheel on both workers.
+
+```bash
+git clone --branch codex/dsv41-flash-h200-1p1d-repro https://github.com/JIANGBOFENG/sglang.git sglang-h200
+cd sglang-h200
+python -m pip install -e ./python
+python -m pip install build sglang-router==0.3.2 mooncake-transfer-engine-cuda13==0.3.13.post1 sgl-eval==0.1.3
+git clone --branch codex/dsv41-h200-sm90-repro https://github.com/JIANGBOFENG/DeepGEMM.git ../DeepGEMM-h200
+cd ../DeepGEMM-h200
+git checkout 857cb9921b9a0f6ebad0f4567713399e1323bc32
+bash build_sgl_deep_gemm.sh
+python -m pip install --force-reinstall --no-deps dist/sgl_deep_gemm-*.whl
+cd ../sglang-h200
+```
+
+For Section 5, build [`1d310dcb9f`](https://github.com/JIANGBOFENG/DeepGEMM/commit/1d310dcb9f993b0427cac630949191b6330f5a41) in a fresh DeepGEMM checkout. The SM90 MegaMoE base is [`cc0f53ee`](https://github.com/sgl-project/DeepGEMM/commit/cc0f53ee5e7dd8219a26cb018ef4ecd7708ba681). The Section 6 wheel is specific to the paired experiment. Reinstalling SGLang can replace it with the default wheel.
+
+## Launch the workers and router
+
+Run each block in a separate terminal from the SGLang repository root in the same environment. Set `MODEL` to the DeepSeek-V4.1-Flash-1017 checkpoint directory. Supply the same private `SGLANG_ADMIN_API_KEY` to the workers and benchmark client through their environments. Replace `bond0` with your host's interface name. Start with a clean set of SGLang optimization flags.
+
+### Prefill
+
+```bash
+GLOO_SOCKET_IFNAME=bond0 NCCL_SOCKET_IFNAME=bond0 CUDA_VISIBLE_DEVICES=0,1,2,3 \
+MC_TE_METRIC=1 MC_TE_METRIC_INTERVAL_SECONDS=1 MC_SLICE_SIZE=262144 \
+MC_INTRA_NVLINK=true MC_INTRANODE_NVLINK=true \
+SGLANG_MOONCAKE_CUSTOM_MEM_POOL=INTRA_NODE_NVLINK SGLANG_DISAGGREGATION_ALL_CP_RANKS_TRANSFER=1 \
+SGLANG_HUMMING_INPUT_QUANT_CONFIG='{"dtype":"float8e4m3"}' \
+SGLANG_JIT_DEEPGEMM_FAST_WARMUP=1 SGLANG_UVICORN_WORKER_HEALTHCHECK_TIMEOUT=120 \
+SGLANG_OPT_DSV41_SM90_DEEPGEMM_PREFILL=1 \
+SGLANG_OPT_DSV41_MEGA_MHC_SM90_PREFILL=1 SGLANG_OPT_DEEPGEMM_MEGA_GATE=0 \
+sglang serve --model-path "$MODEL" --trust-remote-code --language-model-only \
+  --tp 4 --ep 4 --disaggregation-mode prefill --disaggregation-transfer-backend mooncake \
+  --moe-runner-backend deep_gemm --moe-a2a-backend megamoe \
+  --speculative-algorithm DSPARK --swa-full-tokens-ratio 0.05 --watchdog-timeout 1200 \
+  --detokenizer-worker-num 8 --tokenizer-worker-num 8 --engram-config '{"placement":"cpu"}' \
+  --random-seed 42 --max-total-tokens 13147136 --speculative-num-draft-tokens 6 \
+  --enable-prefill-cp --cp-strategy interleave --enable-decoder-swa-bounded-replay \
+  --chunked-prefill-size 16384 --max-prefill-tokens 16384 \
+  --cuda-graph-backend-prefill breakable --enable-decoder-tail-cuda-graph \
+  --cuda-graph-max-bs-prefill 16384 --cuda-graph-prefill-max-context 1024000 \
+  --max-running-requests 256 --mem-fraction-static 0.85 --disaggregation-bootstrap-port 8761 \
+  --host 127.0.0.1 --dist-init-addr 127.0.0.1:5557 --port 30011
+```
+
+### Decode
+
+```bash
+GLOO_SOCKET_IFNAME=bond0 NCCL_SOCKET_IFNAME=bond0 CUDA_VISIBLE_DEVICES=4,5,6,7 \
+MC_TE_METRIC=1 MC_TE_METRIC_INTERVAL_SECONDS=1 MC_SLICE_SIZE=262144 \
+MC_INTRA_NVLINK=true MC_INTRANODE_NVLINK=true \
+SGLANG_MOONCAKE_CUSTOM_MEM_POOL=INTRA_NODE_NVLINK SGLANG_DISAGGREGATION_ALL_CP_RANKS_TRANSFER=1 \
+SGLANG_HUMMING_INPUT_QUANT_CONFIG='{"dtype":"float8e4m3"}' \
+SGLANG_JIT_DEEPGEMM_FAST_WARMUP=1 SGLANG_UVICORN_WORKER_HEALTHCHECK_TIMEOUT=120 \
+SGLANG_OPT_DSV41_SM90_FP8_INDEX_DECODE=1 SGLANG_OPT_DSV41_VERIFY_INDEXER_BF16_K_REUSE=1 \
+SGLANG_OPT_DSV41_MEGA_MHC_SM90_DECODE=1 SGLANG_OPT_DEEPGEMM_MEGA_GATE=1 \
+sglang serve --model-path "$MODEL" --trust-remote-code --language-model-only \
+  --tp 4 --ep 4 --disaggregation-mode decode --disaggregation-transfer-backend mooncake \
+  --moe-runner-backend deep_gemm --moe-a2a-backend megamoe \
+  --speculative-algorithm DSPARK --swa-full-tokens-ratio 0.05 --watchdog-timeout 1200 \
+  --detokenizer-worker-num 8 --tokenizer-worker-num 8 --engram-config '{"placement":"cpu"}' \
+  --random-seed 42 --max-total-tokens 9927680 --speculative-num-draft-tokens 6 \
+  --attn-dp-size 4 --enable-dp-lm-head --cuda-graph-max-bs-decode 256 \
+  --max-running-requests 384 --mem-fraction-static 0.8 \
+  --host 127.0.0.1 --dist-init-addr 127.0.0.1:5757 --port 30012
+```
+
+### Router
+
+Once both workers are ready, start the router.
+
+```bash
+python -m sglang_router.launch_router --pd-disaggregation \
+  --prefill-policy round_robin --decode-policy round_robin \
+  --prefill http://127.0.0.1:30011 8761 --decode http://127.0.0.1:30012 \
+  --host 127.0.0.1 --port 8009 --disable-circuit-breaker
+```
+
+## Measure serving latency
+
+Use a fresh output directory as `RUN_DIR`. This example uses 65,536 input tokens with a 61,440-token shared prefix, a 512-token output target and concurrency 24. The [benchmark entry point](benchmark/dsv41_h200_1p1d/benchmark_runner.py) calls the SGLang CLI with the experiment's cache handling. It flushes both workers directly before and after the ten warm-up requests. Check for four HTTP 200 responses across the two flush records. Run only on dedicated workers because flushing evicts other cached requests.
+
+```bash
+python benchmark/dsv41_h200_1p1d/benchmark_runner.py \
+  --backend sglang --host 127.0.0.1 --port 8009 --model "$MODEL" \
+  --dataset-name generated-shared-prefix --gsp-num-groups 1 \
+  --num-prompts 512 --gsp-prompts-per-group 512 \
+  --gsp-system-prompt-len 61440 --gsp-question-len 4096 --gsp-output-len 512 \
+  --max-concurrency 24 --seed 61506 --warmup-requests 10 --flush-cache \
+  --output-details --output-file "$RUN_DIR/metrics.jsonl" --disable-tqdm
+```
+
+For each case, set both prompt counts to the requests per run and set the benchmark seed to `42 + shared prefix length + concurrency`. Use three pairs in order 6A → 6B, 6B → 6A, 6A → 6B. Compare mean request latency at the same workload with the same server seed and KV capacities.
+
+| Shared prefix | Request suffix | Requests per run | Concurrency |
+| ---: | ---: | ---: | --- |
+| 32,768 | 32,768 | 256 | 4, 8 |
+| 46,080 | 19,456 | 512 | 8, 16 |
+| 61,440 | 4,096 | 512 | 8, 16, 24, 32 |
+
+## Check GSM8K accuracy
+
+Set `GSM8K_PATH` to the 1,319-question test set. Run this separately from the latency benchmark.
+
+```bash
+sgl-eval run gsm8k --base-url http://127.0.0.1:8009/v1 \
+  --num-threads 64 --max-tokens 4096 --from-dataset "$GSM8K_PATH" \
+  --out-dir "$RUN_DIR/gsm8k"
+```
