@@ -1,0 +1,22 @@
+test/registered/unit/mem_cache/test_unified_cache_linker.py
+  s_93cc5dba10dbb8::t_c34a8adff6b6e5 243,268,283-285,2388-2390,2392-2393
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8327389fbe4702e25ff4de63e434f9a2b7c2bad5",
+  "prompts": {},
+  "sessions": {
+    "s_93cc5dba10dbb8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eba-37fc-7501-8589-e00e80e92b80",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "chenjincong <chenjincong@U-KY9PH6XW-0159.local>"
+    }
+  },
+  "trace_turns": {
+    "t_c34a8adff6b6e5": 410
+  }
+}

@@ -1,0 +1,26 @@
+python/sglang/srt/mem_cache/hybrid_cache/linker_pool_assembler.py
+  s_93cc5dba10dbb8::t_6732f7f95f8896 87,177-195
+python/sglang/srt/mem_cache/storage/mooncake_store/mooncake_direct_linker.py
+  s_93cc5dba10dbb8::t_295cdde11374df 519-527
+test/registered/unit/mem_cache/test_unified_cache_linker.py
+  s_93cc5dba10dbb8::t_a4848b5c50e092 316-347
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "fa295e81d9a3b2d2909b10755927d350de128596",
+  "prompts": {},
+  "sessions": {
+    "s_93cc5dba10dbb8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eba-37fc-7501-8589-e00e80e92b80",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "chenjincong <chenjincong@U-KY9PH6XW-0159.local>"
+    }
+  },
+  "trace_turns": {
+    "t_ecc22e14652e14": 420
+  }
+}

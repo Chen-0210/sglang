@@ -1,0 +1,23 @@
+python/sglang/srt/disaggregation/prefill.py
+  s_1112a7aa46fb8d::t_78ef03b543e662 2001-2003,2005,2007,2012
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "9406e4a8f580d214f86540b330bd16bdd517946c",
+  "prompts": {},
+  "sessions": {
+    "s_1112a7aa46fb8d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27471-376a-7bb3-b0a8-0bb6b72e821d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "chenjincong <chenjincong@U-KY9PH6XW-0159.local>"
+    }
+  },
+  "trace_turns": {
+    "t_78ef03b543e662": 8,
+    "t_9e76a3e5645dec": 8
+  }
+}

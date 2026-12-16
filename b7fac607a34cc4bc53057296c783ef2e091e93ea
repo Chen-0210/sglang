@@ -1,0 +1,31 @@
+python/sglang/srt/disaggregation/ascend/conn.py
+  s_1112a7aa46fb8d::t_128909e3ae776e 521
+python/sglang/srt/disaggregation/common/conn.py
+  s_1112a7aa46fb8d::t_7b08cb2a618cf5 2826-2828,3041-3076
+python/sglang/srt/disaggregation/mooncake/conn.py
+  s_1112a7aa46fb8d::t_25c631a4ba218f 25,2603,3686,4230
+python/sglang/srt/disaggregation/nixl/conn.py
+  s_1112a7aa46fb8d::t_b360c5c5eeb5a4 23,1848,3193,3823
+python/sglang/srt/disaggregation/prefill.py
+  s_1112a7aa46fb8d::t_591db660aec036 1585-1589,1591,1990,1993-1996,1998-2012,2017,2028-2031
+python/sglang/srt/disaggregation/utils.py
+  s_1112a7aa46fb8d::t_2a1c9391027458 594-596,603,608,610
+test/registered/unit/disaggregation/test_prefill_complete_integration.py
+  s_1112a7aa46fb8d::t_156e2133026436 686,697-698,703,706,711-714,748-752,760-762,766,769-772,786,794,796,803-810,814,845,870
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "b7fac607a34cc4bc53057296c783ef2e091e93ea",
+  "prompts": {},
+  "sessions": {
+    "s_1112a7aa46fb8d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27471-376a-7bb3-b0a8-0bb6b72e821d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "chenjincong <chenjincong@U-KY9PH6XW-0159.local>"
+    }
+  }
+}

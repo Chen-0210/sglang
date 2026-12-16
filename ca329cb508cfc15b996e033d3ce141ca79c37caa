@@ -1,0 +1,24 @@
+test/registered/unit/mem_cache/test_unified_cache_linker.py
+  s_93cc5dba10dbb8::t_630945db5d4bf0 294-295,300,325,340-342
+python/sglang/srt/mem_cache/storage/mooncake_store/mooncake_direct_linker.py
+  s_93cc5dba10dbb8::t_630945db5d4bf0 518-545,625-650,652-653,656-660,662-667,669-680
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ca329cb508cfc15b996e033d3ce141ca79c37caa",
+  "prompts": {},
+  "sessions": {
+    "s_93cc5dba10dbb8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eba-37fc-7501-8589-e00e80e92b80",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "chenjincong <chenjincong@U-KY9PH6XW-0159.local>"
+    }
+  },
+  "trace_turns": {
+    "t_630945db5d4bf0": 420
+  }
+}

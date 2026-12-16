@@ -1,0 +1,26 @@
+test/registered/unit/disaggregation/test_prefill_complete_integration.py
+  s_1112a7aa46fb8d::t_3d41fe535628a7 753-755
+  s_1112a7aa46fb8d::t_2d9fdbc280c3a4 752
+  s_1112a7aa46fb8d::t_4ed19b37cce178 738,746-750,756,774-775,778,792,797-799,803,807-808,812-840
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "ca35c861354c015a3ff9753b8c5a21a671083646",
+  "prompts": {},
+  "sessions": {
+    "s_1112a7aa46fb8d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27471-376a-7bb3-b0a8-0bb6b72e821d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "chenjincong <chenjincong@U-KY9PH6XW-0159.local>"
+    }
+  },
+  "trace_turns": {
+    "t_2d9fdbc280c3a4": 6,
+    "t_3d41fe535628a7": 6,
+    "t_4ed19b37cce178": 6
+  }
+}

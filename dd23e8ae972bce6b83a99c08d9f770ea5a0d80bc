@@ -1,0 +1,28 @@
+python/sglang/srt/disaggregation/mooncake/conn.py
+  s_1112a7aa46fb8d::t_32f2028df90900 4246
+python/sglang/srt/disaggregation/common/conn.py
+  s_1112a7aa46fb8d::t_32f2028df90900 254,260,776,818,823-824,829,3036,3041,3076
+  s_1112a7aa46fb8d::t_6267dcbd3aa51c 2821,3035,3037
+python/sglang/srt/disaggregation/prefill.py
+  s_1112a7aa46fb8d::t_6267dcbd3aa51c 2019-2020
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "dd23e8ae972bce6b83a99c08d9f770ea5a0d80bc",
+  "prompts": {},
+  "sessions": {
+    "s_1112a7aa46fb8d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27471-376a-7bb3-b0a8-0bb6b72e821d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "chenjincong <chenjincong@U-KY9PH6XW-0159.local>"
+    }
+  },
+  "trace_turns": {
+    "t_32f2028df90900": 13,
+    "t_6267dcbd3aa51c": 13
+  }
+}
