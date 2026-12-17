@@ -1,0 +1,43 @@
+REPRODUCE.md
+  s_db4a8603b6a9d4::t_1ca74d1323ce5f 133-173
+python/sglang/srt/arg_groups/hicache_hook.py
+  s_db4a8603b6a9d4::t_16e6c1dadde154 34-48
+python/sglang/srt/disaggregation/common/conn.py
+  s_db4a8603b6a9d4::t_76d33c03dc1c92 12,87,253,259,766-768,783-797,809,813-824,2734-2735,2950-2963,2991-2992
+python/sglang/srt/disaggregation/decode.py
+  s_db4a8603b6a9d4::t_6c81204d253dbf 483-488,497-510,532-541,1262-1306,1321-1324,1860-1863,1960-1961,2130-2138,2201-2232,3955-3961,3971-3973,4435,4450-4454,4821-4856,4858-4859,4869-4870
+python/sglang/srt/disaggregation/mooncake/conn.py
+  s_db4a8603b6a9d4::t_b66845c6885e7a 4292-4342
+python/sglang/srt/disaggregation/prefill.py
+  s_db4a8603b6a9d4::t_cb7672f6dc85fa 1514-1518,1586-1589,1899-1919,1921-1928,1935-1943,2525-2531
+python/sglang/srt/managers/scheduler.py
+  s_db4a8603b6a9d4::t_e9dfc12358c09e 621-625
+python/sglang/srt/mem_cache/kv_cache_builder.py
+  s_db4a8603b6a9d4::t_db63494860a715 381,399-424,426-433,533
+python/sglang/srt/mem_cache/storage/mooncake_store/mooncake_direct_linker.py
+  s_db4a8603b6a9d4::t_7770950939eebb 437-442,515,519-550,630-655,657-658,661-665,667-672,674-685
+python/sglang/srt/mem_cache/unified_cache/linker_config.py
+  s_db4a8603b6a9d4::t_042f9c48d49a98 25-32
+python/sglang/srt/mem_cache/unified_cache/unified_cache_linker.py
+  s_db4a8603b6a9d4::t_8afbe055295d91 48,684-690,700-710,714-726,731-738,746-749,921-938,942-978
+test/registered/unit/disaggregation/test_linker_split_pd.py
+  s_db4a8603b6a9d4::t_bf6b75182d905f 1-107
+test/registered/unit/mem_cache/test_unified_cache_linker.py
+  s_db4a8603b6a9d4::t_cae807fd977c8c 294-295,300,325,340-342
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "03b0e169b09772574c76771870fb6e9146a283aa",
+  "prompts": {},
+  "sessions": {
+    "s_db4a8603b6a9d4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25f6c-3c07-7223-94c6-c8b97430fd37",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "chenjincong <chenjincong@U-KY9PH6XW-0159.local>"
+    }
+  }
+}
