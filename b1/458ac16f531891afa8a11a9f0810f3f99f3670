@@ -2,6 +2,7 @@ test/registered/unit/mem_cache/test_unified_cache_linker.py
   s_93cc5dba10dbb8::t_630945db5d4bf0 298-299,304,329,344-346
 python/sglang/srt/mem_cache/storage/mooncake_store/mooncake_direct_linker.py
   s_93cc5dba10dbb8::t_630945db5d4bf0 570-579,594-599,601-603,605,607-610,690,692-707,709-712,714-715,717-718,721-724,727-730,734,737,739-748
+  s_93cc5dba10dbb8::t_6ed5dce5e88613 562,566-569,580-593,600,604,606,691,708,713,725,731
 ---
 {
   "schema_version": "authorship/3.0.0",
@@ -19,6 +20,7 @@ python/sglang/srt/mem_cache/storage/mooncake_store/mooncake_direct_linker.py
     }
   },
   "trace_turns": {
-    "t_630945db5d4bf0": 420
+    "t_630945db5d4bf0": 420,
+    "t_6ed5dce5e88613": 514
   }
 }
