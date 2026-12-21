@@ -1,0 +1,226 @@
+test/registered/unit/disaggregation/test_prefill_abort_result_cleanup.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 361-401,416,441-443,459-482
+  s_1112a7aa46fb8d::t_70f11a3c19c764 483
+test/registered/unit/disaggregation/test_prefill_complete_integration.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 6,9,16-18,145,380,414-417,428-430,439-508,510-514,517-557,559-563,565,567-568,570-572,578,638,675
+test/registered/unit/disaggregation/test_prefill_zerosync_draft_and_dsa.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1-224
+python/sglang/srt/managers/scheduler.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 141-145,254-257,278,390,446-450,463-466,547-556,609-610,614-619,657,1127,1130,1133-1141,1143-1151,1153-1176,1256,1391-1404,2164-2172,2529-2536,2548-2550,2673-2678,3091,3367-3370,3372-3374,3404-3405,3422,3430-3431,3452-3454,3465,3481-3485,3932,3939-3941,4019,4175-4200,4873-4879,5169-5170,5438-5444,5446-5458,5461,5630-5644,5655,5661,5674,5686,5701,5707,5714-5715,5719-5725,5735-5737,5742,5778-5783,5786-5787,5793-5796,5801-5804,5812-5815,5825,5839-5842,5909-5911,5920,5924,5948,6089-6090,6161-6170,6182-6183,6189-6232,6234,6281,6287,6475-6479,6488-6494,6516-6520,6539,6724-6728,6889-6896,6900-6904,6908-6913,6915-6919,7030,7296-7300,7319,8500-8508
+test/registered/unit/disaggregation/test_kv_events.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 12-14,20,30,44-49,52,54-56,114-140,146-149,155,237-307,398-404,406-407,417,419-421,505-507
+python/sglang/srt/disaggregation/base/conn.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 75-77,115-116,134-135,262-271
+  s_1112a7aa46fb8d::t_ca021a7c0d244c 272
+python/sglang/srt/disaggregation/nixl/conn.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 25-28,56,90,95,172,427,433,461,525,1042,1057-1058,1069-1070,1072,1095,1104-1105,1232-1233,1235-1241,1244-1253,1257-1259,1265,1268,1285,1289,1298,1301,1348-1352,1410-1411,1453-1456,1468-1469,1480-1488,1644-1645,1742,1746,2060-2062,2068,2071-2116,2120,2123-2124,2127-2138,2145,2202-2212,2229,2245,2257,2278,2297,2319,2328,2346-2393,2399-2401,2483,2572-2575,2585,2588,2613,3745-3754,3778-3786,3798-3804,3817-3822,3834-3837,3899,3935,3946-3948
+python/sglang/srt/disaggregation/encoder/receiver.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 15,18,29-32,63,485,503-524,997,1003-1008,1099-1110,1125,1132-1144,1146,1292,1434,1531-1536,1623-1628,1718-1761,1775,1778,1790,1828-1831,1863,1869,1887-1924,1929,1944-1959,1966-1974,2315,2318,2321,2325,2413-2414,2440,2457,2524,2596-2598,2690
+python/sglang/srt/mem_cache/unified_cache/linker_factory.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 84-87,90-102,104-105,113-114,116-117
+python/sglang/srt/mem_cache/unified_cache/unified_tree_core_interface.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 276-280
+test/registered/unit/disaggregation/test_late_transfer_info.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1-317
+python/sglang/srt/disaggregation/decode_schedule_batch_mixin.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 123
+test/registered/unit/disaggregation/test_pd_rebootstrap_dp_pinning.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1-154
+test/registered/unit/disaggregation/test_receiver_connection_pool.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 8,28,37,142-174,185,187,205,253-374,469-472,474,480,482-486
+python/sglang/srt/utils/process_group.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 74,94,116,128,149,183,247-275
+test/registered/unit/mem_cache/test_unified_cache_linker.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 82-85,269,1001-1097
+  s_1112a7aa46fb8d::t_a9cc27ea8212b3 1098
+test/registered/unit/disaggregation/test_decode_request_state_clear_order.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 15,19-24,37,52,73,84,94,98,107,109-115,120,135,137,149,152-153,155-157
+test/registered/unit/disaggregation/test_prefill_bootstrap_reserved_reqs.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1-117
+test/registered/unit/disaggregation/test_prefill_result_polling.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 991,1285-1320,1525-1526,1538,1559-1560,1567,1603,1625-1627,1661-1671,1677,1745,1749,1821-1829,1832-1833,1851-1856,1865-1866,1888-1892,1958-1962,1965,1974-1983,1989,2032,2038-2042,2052
+python/sglang/srt/disaggregation/nixl/peer_info.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 40,64,98-99
+test/registered/unit/disaggregation/test_kv_transfer_replica_metric.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 15,23-24,44-46,70,76-90,100-101,103
+.pre-commit-config.yaml
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 77-82,160-165
+python/sglang/srt/disaggregation/decode.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 101-105,135-139,142,182,188-191,209,216-234,253-265,408-410,439,478-479,725,752,754,763,765-766,775,917-1027,1031-1033,1356-1363,1564,1566,1574-1576,1593,1624,1885-1887,1890-1899,1958,1997-2009,2059-2060,2093,2102,2163-2164,2285,2287,2290-2295,2303,2306,2316,2324,2336,2344,2355,2364,2371,2380,2386,2390,2396,2400,2427,2433-2490,2537-2541,2882,2890-2894,2904,3021-3026,3028-3032,3034,3036-3046,3048,3050,3052-3053,3055,3057-3077,3162,3168,4210-4218,4265-4267,4270,4272-4275,4277-4280,4299-4300,4302,4304,4306-4307,4316-4320,4323,4326-4328,4330,4334,4339-4341,4366,4368,4395-4420,4449-4457,4469,4508-4510,4518-4519,4521
+python/sglang/srt/utils/common.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 302-324
+python/sglang/srt/mem_cache/unified_cache/unified_cache_linker.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 43,228-230,313-318,905-936,1137-1139
+python/sglang/srt/disaggregation/mori/wire/v1.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 89-91,156-158,167-168,171,177-179
+python/sglang/srt/disaggregation/nixl/wire/v1.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1,27-28,30,75-78,81,88,90-91,124-126,134-135,144,199,238-240,260
+test/registered/unit/disaggregation/test_fake_prefill_startup.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1-36
+test/registered/unit/disaggregation/test_dsa_sharded_pd_transfer.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 182,199
+test/registered/unit/disaggregation/test_kv_checksum.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 11,27,29,31-32,36,38-43,50,166,177-179,185,197-198,224-434,436-689,741,754,762,788,1020-1021,1023,1046-1094,1111,1119,1123,1126,1128-1133,1135,1137,1140-1141,1143-1144,1146-1148,1151,1156,1158,1160-1166,1193-1200,1205,1212-1213,1235-1237,1250-1251,1254,1275,1280,1313-1314,1322-1325,1327-1335,1337-1340,1342-1375,1384,1394,1405,1429-1455,1648-1668
+  s_1112a7aa46fb8d::t_0b40ec060d087d 1669
+python/sglang/srt/disaggregation/checksum.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 3,5,52-62,65-71,73-75,124-128,136,139,143-146,148-159,161-178,180-188,192-194,197-198,200-201,203,209,211-218,221,223-242,244,247-250,254-262
+python/sglang/srt/disaggregation/mooncake/conn.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 27-30,75,87-90,111,116,118,123-125,147,275-280,322-324,328-336,536,539,572-578,926-966,997-1001,1020,1022-1023,1051,1288-1295,1320-1337,1559-1563,1583,1601,1703,1745,1788,1815-1818,1822-1823,2062,2084,2191,2650-2654,2740,2877-2912,3319-3423,3727-3733,3745,3856-3864,4129-4142,4171-4173,4245-4269,4294-4295,4361-4373,4478
+test/registered/unit/disaggregation/test_admission_abort_not_enqueued.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 30,41,112,240-276
+  s_1112a7aa46fb8d::t_cd8ae369ffb07b 277
+python/sglang/srt/disaggregation/encoder/http_server.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 43,45,596
+python/sglang/srt/utils/msgpack_utils.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 3,6,18-20,22-29,58,74,88-91,97,100-106,188-190,192,195,198-211,213-223,227-230,234,236-248,284,307-310,317-320,327
+test/registered/unit/disaggregation/test_encode_server.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 9,12,17,40,43,50-162,185,529,552,594
+test/registered/unit/disaggregation/test_pd_role_switch.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 26-31,70,82,90,102,113,122,133,149,160,279,293,300-303,323-390
+test/registered/unit/disaggregation/test_pp_mla_kv_transfer.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 73-83,94,104,113-114,124-125,128-129,132,150,166
+test/registered/unit/disaggregation/test_register_to_bootstrap.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 159-161,188
+python/sglang/srt/disaggregation/common/dcp/plan.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1-97
+python/sglang/srt/disaggregation/common/conn.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 9,81,96,123-126,191,197-198,240-244,317,321-323,486,750-755,780,795-836,838-841,845,857-858,891-918,1260-1287,1291,1294-1322,2014,2019,2091-2093,2438-2439,2445,2913-2933,3006,3118,3131,3133,3135-3144,3149-3150,3343,3353-3355,3358-3359,3406,3536-3540,3590-3593,3600-3601,3604-3605,3716-3724,3970-3971,4076,4078,4174-4176,4208-4217,4227-4235,4345,4348,4376-4377,4384-4385,4408-4411
+python/sglang/srt/disaggregation/common/utils.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 127-132,135-140
+python/pyproject.toml
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 41,193
+python/sglang/srt/mem_cache/unified_radix_cache.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 35,243-255,424-427,632-633,2003,2280-2283,2733-2736,2751-2841,2862-2872,2886-2893,2900,3732-3735,3750-3754,4711,4784-4786,5089,5130,5132-5136,5188,5205-5208,5340-5341,5706-5707,5715,5718-5719,5722-5829
+  s_1112a7aa46fb8d::t_3462b1d134d19e 5830
+python/sglang/srt/utils/aiter_tuned_configs/a8w8_blockscale_bpreshuffle/deepseek_v4.csv
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 34
+python/sglang/srt/utils/cuda_vmm_utils.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 738-765
+test/registered/unit/disaggregation/test_mooncake_deferred_kv_release.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 50
+python/sglang/srt/disaggregation/encoder/grpc_server.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 31,93
+python/sglang/srt/disaggregation/common/dcp/__init__.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1
+python/sglang/srt/disaggregation/encoder/runtime.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 37,42-44,304-309,381,521,634,703,768,822,870,1274,1530
+python/sglang/srt/mem_cache/unified_cache/linker_config.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 15,22,24-25,29-31
+python/sglang/srt/utils/device.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 19,29,31,85-86,693-760,922-943,1619,1623-1625,1635
+python/sglang/srt/utils/gc_utils.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 57-58
+python/sglang/srt/disaggregation/nixl/transport.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 324-329
+python/sglang/srt/disaggregation/mooncake/wire/v1.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 167
+python/sglang/srt/disaggregation/mori/peer_info.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 57-58
+python/sglang/srt/disaggregation/nixl/wire/legacy.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 115-119,165,250-256
+  s_1112a7aa46fb8d::t_00dce94781f9bc 257-258
+python/sglang/srt/disaggregation/utils.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 136-139,175,191,195-197,200-202,214,217-222,827-838,885-888,1588-1606,1614-1615,1903-1945,1984-1985,2107-2108,2154-2162,2185-2187,2208
+python/sglang/srt/utils/numa_utils.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 188-192
+test/registered/unit/disaggregation/test_disaggregation_wire.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1,3,6,24-30,59,64,112,126-152,231-232,255,462-471,496-498,535,540-558,569,574,586-587,592-595,597,600-625,664-665,727-728,787,793,929-1116,1213-1214,1234,1445-1450,1462,1923-2018,2222-2229,2256-2267,2275-2276,2279,2285,2297,2299,2301-2311,2325,2327,2336-2344,2356,2363-2369,2372-2373,2379,2384-2403,2405,2409-2414,2416-2418,2421-2422,2426-2428,2433,2438-2440,2464,2466-2480,2484-2882,2884-2886,2888,2903-2916,3278,3294-3303,3336,3841,3911-3921,4057-4058,4074-4078,4084-4087,4329,4389,4493-4494,4522-4523,4556,4809-4816,4825,4854,4878,4891-4896,4910,4912,4943,4996-5005,5014,5043-5054,5072,5080,5122,5130,5226-5392
+  s_1112a7aa46fb8d::t_aa030f4d9ecc56 5393-5394
+test/registered/unit/disaggregation/test_hybrid_dsa_draft_disagg_state_kv_args.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 7-8,24-26,86-88
+python/sglang/srt/disaggregation/encoder/wire.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1-94
+python/sglang/srt/mem_cache/unified_cache/unified_tree_core.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 478,581-582,677-681,2085,2129-2131,2345-2346,3030-3031
+test/registered/unit/disaggregation/test_npu_indexer_state.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1-159
+test/registered/unit/disaggregation/test_pd_spec_kv_layout.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 47-49,152-163
+  s_1112a7aa46fb8d::t_89c283abf1e649 164
+test/registered/unit/disaggregation/test_pp_hybrid_kv_transfer.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 19,24,487,495,497-500,514-538,556-557,561-562,592-597,623-625
+python/sglang/srt/utils/media_wire.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1-298
+python/sglang/srt/disaggregation/kv_events.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 26-27,436-439,484-486,505,525-527,592-594,628-629,676-698,921-925,936-937
+python/sglang/srt/mem_cache/unified_cache/components/mamba.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 241-245,452-456,467-468,473-476,484,489,1326-1332
+python/sglang/srt/utils/torch_memory_saver_adapter.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 5,122-124
+python/sglang/srt/utils/media_collectives.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1-40
+python/sglang/srt/disaggregation/common/dcp/pack.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1-201
+python/sglang/srt/utils/triton_utils.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 49-52
+test/registered/unit/disaggregation/test_decode_queue_cleanup.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 374-388,467-470,485,525-580,601,629,717-718,768-769,798-799,820,834,989-1000,1012-1014,1065-1071
+python/sglang/srt/managers/schedule_batch.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 232-233,248,250,274,283,285,311,373,389,391,966-970,1522-1530,1560,2002,2193-2199
+  s_1112a7aa46fb8d::t_7b8eefdbcaa9a3 2200-2201
+test/registered/unit/disaggregation/test_nixl_backend_basic.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 10,29-34,263-275,282,285,369-396,399,669-670,676,711,734,1313-1320,1388,1463,1480,1510,1519,1524,1553,1555,1561,1567-1697,1719-1725,1730-1765,1794,1801,1806,1824,1838-1839,1854-1861,1864,1866-1870
+test/registered/unit/disaggregation/test_unified_window_wire.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 169-170,182-185,190-198,247,278,312,366
+python/sglang/srt/utils/auth_levels.json
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 94
+python/sglang/srt/disaggregation/encoder/server.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 35,48,76-77,340,492,1320-1321,1974-1982
+python/sglang/srt/mem_cache/common.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 5,63-64,345,349-370,382-385,387,394,494-495,533-558,575-586
+python/sglang/srt/disaggregation/mooncake/peer_info.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 69-74
+python/sglang/srt/utils/video_decoder.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 117-124,230-236
+test/registered/unit/disaggregation/test_dcp_pack.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 9-13,19-23,163,174-258,289,293,310-351
+  s_1112a7aa46fb8d::t_8b3c3cc1f23df5 352
+python/sglang/srt/disaggregation/mori/wire/legacy.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 3-7,125-129,160-165
+python/sglang/srt/disaggregation/decode_kvcache_offload_manager.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 7,80,206-226,323-326
+python/sglang/srt/mem_cache/radix_cache.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 134-146,582
+scripts/lint/check_test_constructor_bypass.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1-144
+python/sglang/srt/disaggregation/mooncake/tp_up_gather.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 1-354
+python/sglang/srt/disaggregation/common/v1.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 169,188
+python/sglang/srt/disaggregation/prefill.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 28,78,133,201-228,323-564,665-666,745-747,933,1074,1077,1118,1122,1137,1162-1163,1173,1204,1207,1209-1211,1337-1339,1504-1507,1561-1568,1604,1741-1748,1750-1786,1883-1888,1939-1943,2389-2401,2406,2415,2420-2422,2467-2468,2584-2586,2595,2638-2655,2682-2685,2687-2695,2697-2702,2720-2731,2768,2776-2784,2811
+  s_1112a7aa46fb8d::t_17ac9a0addc0b1 2785-2786
+test/registered/unit/disaggregation/test_encode_receiver.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 3-6,10,12,14-15,19,24,27-32,35,96,128,175-187,236-897
+  s_1112a7aa46fb8d::t_27f9bc83ac4fae 898-899
+test/registered/unit/disaggregation/test_mooncake_transfer_batching.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 27,60-63,84-98,105-108,116-119,125-141,706,794,919,992,997
+python/sglang/srt/utils/foundry_adapter.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 30-31,52,69-71,107-115,121-134,204-210,261-268
+  s_1112a7aa46fb8d::t_66310408fbe983 269
+python/sglang/srt/disaggregation/mori/conn.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 25,608-615,617,619,621-648,864-865,914-919,1341-1344,1350-1352,1363,1412-1413,1811-1815,1855-1856,1938
+test/registered/unit/disaggregation/test_nixl_deferred_kv_release.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 193
+python/sglang/srt/utils/custom_op.py
+  s_1112a7aa46fb8d::t_67b0ecd68ec2a6 32,44,55,66,78,86-88,143,200,204,217,219-220,228,235-237,422-423,475-477
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "5fbe0e3baa2c467f94aab940300712764581d031",
+  "prompts": {},
+  "sessions": {
+    "s_1112a7aa46fb8d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27471-376a-7bb3-b0a8-0bb6b72e821d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "chenjincong <chenjincong@U-KY9PH6XW-0159.local>"
+    }
+  },
+  "trace_turns": {
+    "t_67b0ecd68ec2a6": 71
+  }
+}
