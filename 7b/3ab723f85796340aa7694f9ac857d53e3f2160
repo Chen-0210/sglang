@@ -1,0 +1,129 @@
+python/sglang/srt/disaggregation/common/conn.py
+  s_1112a7aa46fb8d::t_74c38acce610bd 860,3264
+  s_1112a7aa46fb8d::t_95fce218b36a5b 249-257,853-856
+  s_1112a7aa46fb8d::t_616f70c60f7045 3265
+  s_1112a7aa46fb8d::t_87852d4206fe6b 832-834,842,845,848,861
+  s_1112a7aa46fb8d::t_53ca4bce562aa2 838-840
+  s_1112a7aa46fb8d::t_53e690b72a6679 258-272,274-277,857-858
+  s_1112a7aa46fb8d::t_909cbc544fb93a 850,852
+  s_1112a7aa46fb8d::t_1b82ced7a20acd 3020-3027,3034,3036
+  s_1112a7aa46fb8d::t_932a4aafe9e07f 851
+  s_1112a7aa46fb8d::t_027ef110afefcd 273
+  s_1112a7aa46fb8d::t_262ccdd1043051 288,828
+  s_1112a7aa46fb8d::t_ad34de321438a4 3084
+  s_1112a7aa46fb8d::t_16efb69d8b4f9f 843-844,846-847,849,2849,3083,3128-3132
+  s_1112a7aa46fb8d::t_82c60694028b92 841,859
+  s_1112a7aa46fb8d::t_916718be74af26 3239-3260
+test/registered/unit/disaggregation/test_prefill_abort_result_cleanup.py
+  s_1112a7aa46fb8d::t_fcb5427f3f0099 98,100
+  s_1112a7aa46fb8d::t_5c15c55adc7165 99
+test/registered/unit/disaggregation/test_prefill_complete_integration.py
+  s_1112a7aa46fb8d::t_c17c7c6a1a2f87 749,787
+  s_1112a7aa46fb8d::t_2f3660d70de23e 27,119-120,684,695,707,738-739,743-744,759-760,763,770-771,780-782,850,857,1713-1714
+  s_1112a7aa46fb8d::t_3578346ecbb603 746-748,753-754
+  s_1112a7aa46fb8d::t_673dcd73856c1f 764,774,776
+  s_1112a7aa46fb8d::t_16efb69d8b4f9f 795-798
+  s_1112a7aa46fb8d::t_0a970913ab7bab 761-762,820,839
+  s_1112a7aa46fb8d::t_95fce218b36a5b 750-751,755,766-767,786,788-789
+  s_1112a7aa46fb8d::t_932a4aafe9e07f 752
+  s_1112a7aa46fb8d::t_3787dfc235aaed 821,825
+  s_1112a7aa46fb8d::t_fcb5427f3f0099 765,768
+  s_1112a7aa46fb8d::t_bc89b2841820c9 757-758
+  s_1112a7aa46fb8d::t_33bc2f15665819 740-741
+  s_1112a7aa46fb8d::t_a671c8744592d1 801-812,814-815,817,819,822-824,826-838,840-845
+python/sglang/srt/disaggregation/prefill.py
+  s_1112a7aa46fb8d::t_5c15c55adc7165 461,463,465,1599
+  s_1112a7aa46fb8d::t_c17c7c6a1a2f87 466-470
+  s_1112a7aa46fb8d::t_74c38acce610bd 2011-2012
+  s_1112a7aa46fb8d::t_0c363c8a70348d 460,462,464,1597-1598,1600
+  s_1112a7aa46fb8d::t_bd4454136d27a4 2004-2007
+  s_1112a7aa46fb8d::t_ad34de321438a4 2010
+  s_1112a7aa46fb8d::t_be86ee2dbc45da 1794-1795,1808-1809,2607-2608,2610-2611,2613,2615,2696
+test/registered/unit/disaggregation/test_prefill_result_polling.py
+  s_1112a7aa46fb8d::t_5c15c55adc7165 1591
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "7b3ab723f85796340aa7694f9ac857d53e3f2160",
+  "prompts": {},
+  "sessions": {
+    "s_1112a7aa46fb8d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27471-376a-7bb3-b0a8-0bb6b72e821d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "chenjincong <chenjincong@U-KY9PH6XW-0159.local>"
+    }
+  },
+  "trace_turns": {
+    "t_027ef110afefcd": 104,
+    "t_0a970913ab7bab": 163,
+    "t_0c363c8a70348d": 147,
+    "t_16efb69d8b4f9f": 73,
+    "t_18f36497b7a496": 270,
+    "t_1b82ced7a20acd": 263,
+    "t_2497558e03630d": 101,
+    "t_262ccdd1043051": 65,
+    "t_296c78b2a7a1da": 171,
+    "t_2f3660d70de23e": 38,
+    "t_33bc2f15665819": 91,
+    "t_3578346ecbb603": 96,
+    "t_3787dfc235aaed": 1,
+    "t_39334862659b98": 270,
+    "t_3f4fce67888d58": 244,
+    "t_46696d4696565f": 50,
+    "t_4829d178069444": 238,
+    "t_53972d73ffcd8b": 163,
+    "t_53ca4bce562aa2": 109,
+    "t_53e690b72a6679": 104,
+    "t_56413540caa922": 4,
+    "t_584ac8db791965": 123,
+    "t_59d136c2e92778": 253,
+    "t_5c15c55adc7165": 153,
+    "t_616f70c60f7045": 121,
+    "t_6418b371be3fa1": 43,
+    "t_673dcd73856c1f": 238,
+    "t_718ebb2135e8e3": 96,
+    "t_74c38acce610bd": 73,
+    "t_78c8bb2cc2d5e3": 38,
+    "t_78cde3fa588aa5": 38,
+    "t_812991b1ed9798": 238,
+    "t_82c60694028b92": 101,
+    "t_87852d4206fe6b": 109,
+    "t_88a19fd9f105eb": 96,
+    "t_8ac5c1cf2bd50e": 163,
+    "t_8af1cc99bf77cc": 101,
+    "t_8c57c5187f9507": 73,
+    "t_8d165664026e32": 253,
+    "t_8d203d963ef27a": 171,
+    "t_909cbc544fb93a": 200,
+    "t_932a4aafe9e07f": 180,
+    "t_95fce218b36a5b": 212,
+    "t_9a511a48cddc48": 91,
+    "t_9e62d31d13a5ae": 115,
+    "t_a3b02d7ab148c7": 251,
+    "t_a74292afed748d": 43,
+    "t_ad0c72aebc1646": 50,
+    "t_ad34de321438a4": 70,
+    "t_bc89b2841820c9": 38,
+    "t_bd4454136d27a4": 52,
+    "t_bdc02151ee3992": 96,
+    "t_bf5eedcf4864b9": 171,
+    "t_c17c7c6a1a2f87": 126,
+    "t_c30bcd8796abc3": 243,
+    "t_c8c4871347713a": 121,
+    "t_c9f36fe89716b9": 277,
+    "t_ca84b148860560": 238,
+    "t_cb7d4a139caeaf": 270,
+    "t_d6741a11791d2e": 251,
+    "t_de9ff0e00d5abc": 253,
+    "t_e5d834457c3581": 251,
+    "t_ed6fe5215568ff": 70,
+    "t_f1f28642a6f2fd": 88,
+    "t_fbec32e0708342": 253,
+    "t_fcb5427f3f0099": 126,
+    "t_fd796fdf1ddd2f": 180
+  }
+}
