@@ -1,0 +1,41 @@
+python/sglang/srt/utils/cuda_vmm_utils.py
+  s_1112a7aa46fb8d::t_a724676a6403f1 153-154,159-163,167-171,628,633-634
+python/sglang/srt/disaggregation/common/conn.py
+  s_1112a7aa46fb8d::t_a724676a6403f1 91,297,303-356,556,559-566,930-934,937-944,969-973,976,1015-1028,3079,3112-3113,3178,3181-3183,3206-3228,3325-3327,3342,3419,3643-3648,3652
+python/sglang/srt/disaggregation/prefill.py
+  s_1112a7aa46fb8d::t_a724676a6403f1 63,1052,1054-1055,1334,1363-1379,1411,1942-1943,2115-2116,2118-2125,2132,2151,2371,2514,2859
+  s_1112a7aa46fb8d::t_b4897e76e8b36d 734,1935-1939,1941,1944-1946,2027-2028,2117,2358-2359,2361-2368
+test/registered/unit/disaggregation/test_prefill_abort_result_cleanup.py
+  s_1112a7aa46fb8d::t_b4897e76e8b36d 326,346,359-409,431,440
+test/registered/unit/disaggregation/test_prefill_complete_integration.py
+  s_1112a7aa46fb8d::t_b4897e76e8b36d 16-18,29,132,586,624,741,753,1949-2061
+  s_1112a7aa46fb8d::t_128a3be181f6de 2062
+.pre-commit-config.yaml
+  s_1112a7aa46fb8d::t_a724676a6403f1 2
+python/sglang/srt/utils/auth.py
+  s_1112a7aa46fb8d::t_a724676a6403f1 91-103,109,112,116,130-140,159-160,165-166,171,242
+python/sglang/srt/mem_cache/unified_cache/unified_cache_linker.py
+  s_1112a7aa46fb8d::t_a724676a6403f1 57,714,785
+python/sglang/srt/utils/json_response.py
+  s_1112a7aa46fb8d::t_a724676a6403f1 1,3,5-7,10,14,25-65,68-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "092c3c1fbd54eb01cb1a726f9ace2cbf4d26179f",
+  "prompts": {},
+  "sessions": {
+    "s_1112a7aa46fb8d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27471-376a-7bb3-b0a8-0bb6b72e821d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "chenjincong <chenjincong@U-KY9PH6XW-0159.local>"
+    }
+  },
+  "trace_turns": {
+    "t_a724676a6403f1": 119,
+    "t_b4897e76e8b36d": 119
+  }
+}
