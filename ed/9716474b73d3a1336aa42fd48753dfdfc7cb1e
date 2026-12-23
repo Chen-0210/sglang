@@ -1,0 +1,22 @@
+test/registered/unit/mem_cache/test_page_interleave_shard.py
+  s_1112a7aa46fb8d::t_bc45aaf964dfda 1729
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "ed9716474b73d3a1336aa42fd48753dfdfc7cb1e",
+  "prompts": {},
+  "sessions": {
+    "s_1112a7aa46fb8d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27471-376a-7bb3-b0a8-0bb6b72e821d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "chenjincong <chenjincong@U-KY9PH6XW-0159.local>"
+    }
+  },
+  "trace_turns": {
+    "t_bc45aaf964dfda": 121
+  }
+}
